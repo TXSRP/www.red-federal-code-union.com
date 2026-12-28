@@ -86,6 +86,15 @@
       summary: "For the owner or authorized developer of a public Discord bot or another supported bot.",
       next: "You can start the Verified Bot application. It builds a JSON file in your browser for you to send to staff for manual review."
     },
+    publishing: {
+      name: "RedFCU Publishing",
+      id: "publishing",
+      status: "open",
+      requirements: 9,
+      apply: "publishing-apply.html",
+      summary: "For an author, rights holder, or authorized representative who wants to list a digital book in the public RedFCU Publishing directory.",
+      next: "You can start the RedFCU Publishing application. It builds a JSON file in your browser for you to send to staff for manual review. Free and paid listings are supported, and authors keep ownership and copyright."
+    },
     "open-source": {
       name: "RedFCU Open Source Help",
       id: "open-source-help",

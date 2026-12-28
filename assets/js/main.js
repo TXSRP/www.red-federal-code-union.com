@@ -202,6 +202,16 @@
 
   var changelogEntries = [
     {
+      date: "2026-12-26",
+      label: "December 26, 2026",
+      text: "Added RedFCU Publishing: a public, searchable directory of digital books, book detail and reader pages, publishing guidelines, a separate publishing agreement, and a local-only publishing application form for authors. Added RedFCU Publishing as the twentieth open program, five seeded RedFCU titles, and a clear local fallback when the directory data cannot be fetched."
+    },
+    {
+      date: "2026-12-26",
+      label: "December 26, 2026",
+      text: "Staff can now edit existing Blacklist entries in place and add custom listing types. The public Blacklist filters, appeal form, and staff appeal review handle custom types while keeping existing user and company entries working."
+    },
+    {
       date: "2026-12-23",
       label: "December 23, 2026",
       text: "Added four company email addresses for general support and licensing, support and applications, programs and appeals, and human resources, with routing rules on the Socials, Community & Support, Privacy, and Licensing pages."
@@ -338,6 +348,7 @@
     { href: "downloads.html", label: "Downloads" },
     { href: "faq.html", label: "FAQ" },
     { href: "search.html", label: "Search" },
+    { href: "publishing.html", label: "Publishing" },
     { href: "troubleshooting.html", label: "Troubleshooting" },
     { href: "socials.html", label: "Socials" },
     { href: "community.html", label: "Community & Support" },

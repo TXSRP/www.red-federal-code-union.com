@@ -25,10 +25,10 @@
   <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
     <link rel="icon" href="assets/img/red-fcu-logo-192.png" sizes="192x192" type="image/png">
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261223a">
-  <script src="assets/js/theme.js?v=20261223a"></script>
-  <script src="assets/js/main.js?v=20261223a" defer></script>
-  <script src="assets/js/staff.js?v=20261223a" defer></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261226a">
+  <script src="assets/js/theme.js?v=20261226a"></script>
+  <script src="assets/js/main.js?v=20261226a" defer></script>
+  <script src="assets/js/staff.js?v=20261226a" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -76,6 +76,7 @@
           <li><a href="community.html">Community &amp; Support</a></li>
           <li><a href="socials.html">Socials</a></li>
           <li><a href="programs.html">Programs</a></li>
+          <li><a href="publishing.html">Publishing</a></li>
           <li><a href="blacklist.html">Blacklist</a></li>
           <li><a href="about.html">About</a></li>
           <li><a href="emojis.html">Emojis</a></li>
@@ -106,7 +107,7 @@
           <ul>
             <li>No analytics, advertising, or tracking scripts.</li>
             <li>No visitor accounts and no sign-in service. The hidden staff panel described below compares a typed name with a public list of project accounts on this site, and never contacts Discord.</li>
-            <li>No forms that send information anywhere. The Verified Creator, Verified Project, Verified Community, and Verified Bot application forms and the Blacklist appeal form build downloadable JSON files in your browser. The appeal form can also open a draft in your own email app. Company email links open your own email app and send nothing from this website. The staff panel's fields stay in your browser.</li>
+            <li>No forms that send information anywhere. The Verified Creator, Verified Project, Verified Community, Verified Bot, and RedFCU Publishing application forms and the Blacklist appeal form build downloadable JSON files in your browser. The appeal form can also open a draft in your own email app. Company email links open your own email app and send nothing from this website. The staff panel's fields stay in your browser.</li>
             <li>No cookies.</li>
             <li>No third-party fonts, embeds, or external scripts.</li>
             <li>No backend, database, or server-side code.</li>
@@ -129,26 +130,31 @@
           </ul>
           <p>These are not cookies, and no other site or service reads them. Clearing site data removes them. If storage is blocked, the panel still works but forgets the preview when the page reloads.</p>
 
-          <h2>Verified Creator, Verified Project, Verified Community, and Verified Bot applications</h2>
-          <p>The Verified Creator, Verified Project, Verified Community, and Verified Bot application forms do not submit to a server. Each one checks your answers in your browser and creates a JSON file that you download. The file contains what you typed, the date, and the confirmations you selected. It stays on your device until you choose to send it to a staff member.</p>
-          <p>This website does not receive, store, or publish the file. If you send it through Discord, Yapin, email, or another service, that service's privacy terms cover the message and any attachment. A staff member reads the file in their browser; the site keeps no copy and has no database of applications. The program routes and company email addresses are listed on the <a href="socials.html">Socials page</a> and the <a href="community.html">Community &amp; Support page</a>.</p>
-          <p>If an application is accepted, staff prepare a verification ID and a message, and send you the RedFCU badge image for that program. The badge artwork is made by RedFCU; the review tool does not generate it. None of these programs publishes an application or a public directory entry on this website.</p>
+          <h2>Verified Creator, Verified Project, Verified Community, Verified Bot, and RedFCU Publishing applications</h2>
+          <p>The Verified Creator, Verified Project, Verified Community, Verified Bot, and RedFCU Publishing application forms do not submit to a server. Each one checks your answers in your browser and creates a JSON file that you download. The file contains what you typed, the date, and the confirmations you selected. It stays on your device until you choose to send it to a staff member.</p>
+          <p>This website does not receive, store, or publish the application file. If you send it through Discord, Yapin, email, or another service, that service's privacy terms cover the message and any attachment. A staff member reads the file in their browser; the site keeps no copy and has no database of applications. The program routes and company email addresses are listed on the <a href="socials.html">Socials page</a> and the <a href="community.html">Community &amp; Support page</a>.</p>
+          <p>If a verification application is accepted, staff prepare a verification ID and a message, and send you the RedFCU badge image for that program. The badge artwork is made by RedFCU; the review tool does not generate it. Verification programs do not publish an application or a public directory entry on this website. If a publishing application is accepted, staff send a message only: publishing listings do not receive a verification ID or badge. Staff add accepted book details to the public publishing directory manually.</p>
           <p>If a verification is later withdrawn, staff generate a withdrawal message in the same browser tool. The site does not store the message or a revocation list. A badge that has already been sent cannot be deleted; withdrawal ends the permission to use it.</p>
+
+          <h2>RedFCU Publishing directory</h2>
+          <p>The Publishing directory reads the public file <code>assets/data/books.json</code> and an embedded fallback copy in <code>assets/js/books.js</code>, so it can still show listings when the site is opened from disk. The entries are public listing details: book title, author and rights holder, genre, language, publication date, description, license, pricing, access method, and any free reader text or PDF path. Do not send private information for a listing.</p>
+          <p>Free books may include online reader text and downloadable PDF files hosted on this site. Paid titles are listed with a price and an external <code>https://</code> or <code>mailto:</code> access link supplied by the author. RedFCU does not process payments, host paid files, or restrict paid reader text; payment and access are handled by the author outside RedFCU. Opening an external link is subject to that site or email provider's privacy terms.</p>
+          <p>The directory search and filters run in your browser and write nothing to storage. The Publishing application form stays in your browser and downloads a JSON file; it sends nothing.</p>
 
           <h2>Blacklist appeals</h2>
           <p>The Blacklist page includes an appeal form for people who are listed and cannot use RedFCU's Discord or Yapin servers. No RedFCU Discord or Yapin account is needed to appeal, and an appellant must not open a Discord or Yapin ticket about the listing. The form checks your answers in your browser and builds an appeal JSON file that you download or copy. It does not send, save, or upload anything by itself. The file contains the listing details you entered, your reason, optional public evidence links, and the confirmations you selected. It never asks for passwords, private messages, another person's private information, physical addresses, phone numbers, IP addresses, identification numbers, last names, or middle names.</p>
           <p>To reach staff, you email the file yourself once to <a href="mailto:appeals-programs@red-federal-code-union.com">appeals-programs@red-federal-code-union.com</a>. The page can open a draft in your own email app with the address, subject, and message filled in, but nothing is sent until you attach the file and press send in your email app. Send only one appeal email; emailing more than once, or emailing after opening a Discord or Yapin ticket, will be denied. Your email provider handles the message and attachment under its own terms. This website does not receive, store, or publish the appeal, and it keeps no copy and has no database of appeals.</p>
-          <p>Staff read an appeal file in their browser using the hidden panel. The file is not uploaded, and the site stores no appeal. The tool can match the appeal's listing type and public name against the staff member's working blacklist copy, show its status, and offer to remove a matching entry from that working list. Staff can also record a status of Blacklisted, Pending, or Blacklist Revoked in the working list before download. Nothing changes for visitors until the staff member downloads <code>blacklist.json</code> and publishes it.</p>
+          <p>Staff read an appeal file in their browser using the hidden panel. The file is not uploaded, and the site stores no appeal. The tool can match the appeal's listing type and public name against the staff member's working blacklist copy, show its status, and offer to remove a matching entry from that working list. Staff can also record a status of Blacklisted, Pending, or Blacklist Revoked, edit existing entries in place, and add custom listing types in the working list before download. Nothing changes for visitors until the staff member downloads <code>blacklist.json</code> and publishes it.</p>
 
           <h2>Staff introductions</h2>
           <p>When the owner hires a staff account, the hidden panel creates an introduction in the browser. It uses the Discord username, an optional first or public name, and optional pronouns. It does not ask for or include physical addresses, phone numbers, IP addresses, Social Security numbers, drivers license or state ID numbers, last names, or middle names.</p>
           <p>Rank, age, and favorites are always written as <strong>Not Disclosed</strong>. RedFCU staff are not allowed to display rank, age, or favorites to servers that are not verified with RedFCU. The introduction is generated only in the owner's browser; this site does not send, publish, or store it. The owner copies it and sends it to the person.</p>
 
           <h2>The hidden staff panel</h2>
-          <p>Every page contains a hidden panel for the project's own staff, opened with <kbd>Left Alt</kbd> + <kbd>F2</kbd>. It exists so the release details and active Yapin invite link shown across the site can be edited in one place, so admin and owner accounts can review Verified Creator, Verified Project, Verified Community, and Verified Bot applications, review blacklist appeals, withdraw a verification, and manage the public blacklist, and so the owner can hire staff and generate their introductions. It is documented in the project's README.</p>
+          <p>Every page contains a hidden panel for the project's own staff, opened with <kbd>Left Alt</kbd> + <kbd>F2</kbd>. It exists so the release details and active Yapin invite link shown across the site can be edited in one place, so admin and owner accounts can review Verified Creator, Verified Project, Verified Community, Verified Bot, and RedFCU Publishing applications, review blacklist appeals, withdraw a verification, and manage the public blacklist, and so the owner can hire staff and generate their introductions. It is documented in the project's README.</p>
           <p>Signing in means typing a Discord username or user ID that appears in <code>assets/data/staff.json</code>, a public file on this site. That file holds only public profile details: a username, a display name, a user ID, a role label, and optionally a PBKDF2 value derived from a staff code. It holds no passwords, tokens, or email addresses.</p>
           <p>This is not a Discord sign-in and it is not authentication. The site has no backend and never contacts Discord, so the panel cannot prove who someone is, and the account list is readable by anyone who opens the file. It is a convenience lock, not a security boundary: it contains no private information, and anything it changes affects only the browser it is used in. A release change or Yapin link change reaches visitors only when <code>assets/data/release.json</code> or <code>assets/data/links.json</code> is committed to the repository.</p>
-          <p>The review tool reads an application file only in the staff member's browser. It does not upload the file, and the site stores no application. If staff accept, the tool prepares a message and offers the official badge image for download. If staff withdraw a verification, the tool prepares a message and keeps no record. The staff member sends everything to the applicant themselves. Nothing is published or sent automatically.</p>
+          <p>The review tool reads an application file only in the staff member's browser. It does not upload the file, and the site stores no application. If staff accept a verification application, the tool prepares a message and offers the official badge image for download. If staff accept a publishing application, the tool prepares a message with no verification ID or badge; staff update the public directory files manually. If staff withdraw a verification, the tool prepares a message and keeps no record. The staff member sends everything to the applicant themselves. Nothing is published or sent automatically.</p>
           <p>The appeal review tool works the same way: it reads an appeal file only in the staff member's browser, does not upload it, and stores no appeal. It matches the listed public name and type against the working blacklist and offers to remove a matching entry from that working copy. The staff member still has to download and publish <code>blacklist.json</code> to change the public list, and reply to the appeal by email themselves.</p>
 
           <h2>External links and downloads</h2>
@@ -195,6 +201,7 @@
             <li><a href="community.html">Community &amp; Support</a></li>
             <li><a href="socials.html">Socials</a></li>
             <li><a href="programs.html">Programs</a></li>
+            <li><a href="publishing.html">Publishing</a></li>
             <li><a href="blacklist.html">Blacklist</a></li>
             <li><a href="about.html">About</a></li>
           </ul>

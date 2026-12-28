@@ -1,6 +1,6 @@
 {
   "_help": {
-    "whatThisFileIs": "The list of accounts that may open the hidden staff panel (Left Alt + F2), which covers the release preview, the Yapin invite link switch, the Verified Creator, Verified Project, Verified Community, and Verified Bot application review tools, the verification withdrawal tool, blacklist management, and hiring. It is a plain public file, so it must never contain passwords, tokens, email addresses, or anything private. Only public profile details belong here.",
+    "whatThisFileIs": "The list of accounts that may open the hidden staff panel (Left Alt + F2), which covers the release preview, the Yapin invite link switch, the Verified Creator, Verified Project, Verified Community, Verified Bot, and RedFCU Publishing application review tools, the verification withdrawal tool, blacklist and blacklist appeal management, and hiring. It is a plain public file, so it must never contain passwords, tokens, email addresses, or anything private. Only public profile details belong here.",
     "whatItIsNot": "This is not a login service. The site has no backend and does not contact Discord, so an entry here cannot prove who someone is. It is an allowlist that keeps the panel out of casual hands, nothing more. Never put anything confidential behind it: the panel only changes what one browser displays.",
     "fields": {
       "username": "Discord username, without the @. Matched case-insensitively. Required unless you only use userId.",
@@ -14,7 +14,7 @@
       "viewer": "Read only. Opens the panel and sees the published release, but every field is disabled.",
       "editor": "Can preview release changes and the Yapin invite link switch in the browser, and download or copy the release.json and links.json they produce.",
       "maintainer": "Everything editor can do, plus replacing their own staff code.",
-      "admin": "Everything maintainer can do, plus replacing any staff code except the owner's, reviewing Verified Creator, Verified Project, Verified Community, and Verified Bot applications, withdrawing a verification, and managing the public blacklist.",
+      "admin": "Everything maintainer can do, plus replacing any staff code except the owner's, reviewing Verified Creator, Verified Project, Verified Community, Verified Bot, and RedFCU Publishing applications, withdrawing a verification, and managing the public blacklist and blacklist appeals.",
       "owner": "Everything admin can do, plus hiring new accounts and replacing the owner's own code. Keep exactly one owner."
     },
     "howToHire": "Only an account with role owner can hire. Sign in as the owner, fill in the new person's details, press Hire staff account, then re-enter the owner username and staff code. A different account or a wrong code is refused. The generated code is shown once; only its hash belongs in this file. The panel also generates the introduction to send: it uses the username or an optional first/public name and optional pronouns, and always writes rank, age, and favorites as Not Disclosed. Never ask for a last or middle name, address, phone number, IP address, Social Security number, or driver's license or state ID number.",
@@ -46,14 +46,22 @@
       "6. A long, unique code is the only kind worth using, because this file is public and the value can be attacked offline. Generated codes are six words plus four digits."
     ],
     "howToBlacklist": [
-      "Only an account with role admin or owner can manage the public blacklist. A Blacklisted or Pending listing restricts the listed user or company from every program RedFCU operates and from RedFCU-owned Discord, Yapin, and other support servers only. It is not a legal finding. Never add legal names, addresses, phone numbers, IP addresses, identification numbers, or other private information.",
-      "1. Sign in as an admin or owner and open \"Blacklisted users and companies\". The panel loads the published assets/data/blacklist.json automatically, or use \"Load blacklist.json from disk\" if the page is open from disk.",
-      "2. Choose User or Company, choose a status (Blacklisted, Pending, or Blacklist Revoked), pick the date listed, and enter only the public username or company name. Pick a preset reason if it fits, edit the wording as needed, and add any details needed for a short factual reason.",
+      "Only an account with role admin or owner can manage the public blacklist. A Blacklisted or Pending listing restricts the listed user, company, or other listing type from every program RedFCU operates and from RedFCU-owned Discord, Yapin, and other support servers only. It is not a legal finding. Never add legal names, addresses, phone numbers, IP addresses, identification numbers, or other private information.",
+      "1. Sign in as an admin or owner and open \"Blacklisted users, companies, and other listings\". The panel loads the published assets/data/blacklist.json automatically, or use \"Load blacklist.json from disk\" if the page is open from disk.",
+      "2. Choose User, Company, an existing custom type, or \"Custom type...\" and enter a lowercase slug (lowercase letters, numbers, and single hyphens, up to 30 characters). Choose a status (Blacklisted, Pending, or Blacklist Revoked), pick the date listed, and enter only the public name. Pick a preset reason if it fits, edit the wording as needed, and add any details needed for a short factual reason.",
       "3. Blacklisted means the restriction is in effect. Pending means the listing is under staff review and the restriction remains in effect until changed. Blacklist Revoked means the listing stays on the public page with revoked status and the restriction is lifted.",
-      "4. Press \"Add to list\". The working list marks new entries and shows whether it matches the published file or has unpublished changes. Unpublished changes, including status-only edits, are kept in this browser only until you publish them.",
-      "5. Press \"Download blacklist.json\", replace assets/data/blacklist.json in the repository with the downloaded file, and commit it. \"Copy JSON\" copies the same list without the _help text. \"Reset to published list\" stays disabled until there are unpublished changes.",
-      "6. To change a status, reason, or date, remove the existing entry, add it again with the new values, and download the updated file. \"Reset to published list\" discards unpublished changes in this browser.",
-      "7. The public page blacklist.html reads assets/data/blacklist.json and shows only the type, public name, status, reason, and date listed. A missing or unrecognised status defaults to Blacklisted so older files keep working."
+      "4. Press \"Add to list\". The working list marks new and edited entries and shows whether it matches the published file or has unpublished changes. Unpublished changes, including status-only edits, are kept in this browser only until you publish them.",
+      "5. To change an existing entry in place, choose Edit on that entry, change its type, name, status, reason, or date, and press \"Save changes\". Cancel edit leaves the entry unchanged. Inline edits count as one edited entry in the unpublished change count.",
+      "6. Press \"Download blacklist.json\", replace assets/data/blacklist.json in the repository with the downloaded file, and commit it. \"Copy JSON\" copies the same list without the _help text. \"Reset to published list\" stays disabled until there are unpublished changes.",
+      "7. The public page blacklist.html reads assets/data/blacklist.json and shows only the type, public name, status, reason, and date listed. Custom types appear as extra type filters and appeal options. A missing or unrecognised status defaults to Blacklisted so older files keep working."
+    ],
+    "howToReviewPublishing": [
+      "Only an account with role admin or owner can review RedFCU Publishing applications. Choose the redfcu-publishing-application-*.json file the applicant downloaded from publishing-apply.html. It is read in this browser and is never uploaded.",
+      "1. Confirm the applicant's Discord identity, open the author access link and evidence links, and check that the evidence supports ownership or authorization for the book.",
+      "2. Check the book details, pricing (free or paid), access method, and license. Paid titles must include a price and an external https:// or mailto: purchase or access link; RedFCU does not process payments or host paid files or restricted reader text. RFCUFUL applies only when the applicant explicitly selected it.",
+      "3. Check all five review checklist items, then choose Accept application or Decline application. A decline message can include an optional reason.",
+      "4. Copy the decision message and send it to the applicant yourself. Nothing is sent automatically. Publishing listings do not receive a verification ID or badge.",
+      "5. Accepting an application does not add the book to the site automatically. Add or update the entry in assets/data/books.json and assets/js/books.js, and add any supplied PDF or reader text only after the applicant has agreed to the listing and license."
     ],
     "howToWithdrawAVerification": [
       "A badge that has already been sent cannot be deleted or recalled. Withdrawal ends the permission to use it and makes the verification ID invalid.",

@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apply to publish with RedFCU - RedFCU</title>
+  <meta name="description" content="Build a RedFCU Publishing application file in your browser. Nothing is submitted from this page. Send the file to a RedFCU staff member for manual review.">
+  <meta name="theme-color" content="#080a10" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RedFCU">
+  <meta property="og:title" content="Apply to publish with RedFCU - RedFCU">
+  <meta property="og:description" content="Fill out the Publishing application, download the JSON file it creates, and send it to RedFCU staff for manual review.">
+  <meta property="og:url" content="https://www.red-federal-code-union.com/publishing-apply.html">
+  <meta property="og:image" content="https://www.red-federal-code-union.com/assets/img/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RedFCU card with the Red Federal Code Union emblem and the words AI-assisted development inside the Unity Editor">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Apply to publish with RedFCU - RedFCU">
+  <meta name="twitter:description" content="Fill out the Publishing application, download the JSON file it creates, and send it to RedFCU staff for manual review.">
+  <meta name="twitter:image" content="https://www.red-federal-code-union.com/assets/img/og-card.png">
+  <meta name="twitter:image:alt" content="RedFCU card with the Red Federal Code Union emblem and the words AI-assisted development inside the Unity Editor">
+  <link rel="canonical" href="https://www.red-federal-code-union.com/publishing-apply.html">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="assets/img/red-fcu-logo-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261226a">
+  <script src="assets/js/theme.js?v=20261226a"></script>
+  <script src="assets/js/main.js?v=20261226a" defer></script>
+  <script src="assets/js/staff.js?v=20261226a" defer></script>
+  <script src="assets/js/publishing-apply.js?v=20261226a" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <aside class="site-banner" aria-label="Important notice">
+      <p class="container"><strong>Independent software project.</strong> Red Federal Code Union (RedFCU) is <strong>not</strong> a bank, credit union, or financial institution, and offers no financial products or services. It is <strong>not</strong> a government body, law-enforcement agency, or federal authority, and is <strong>not</strong> affiliated with, endorsed by, or acting for any government, regulator, police force, or financial institution. The name is branding only. RedFCU may offer project verification, creator verification, copyright assistance, project protection, and recommendation programs. These programs are informational and administrative in nature only. They do not constitute legal services, legal advice, legal representation, government certification, copyright registration, trademark registration, law-enforcement activity, or any determination of legal rights. <a href="about.html#name">Full notice</a>.</p>
+    </aside>
+
+  <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="home.html" aria-label="RedFCU home">
+          <img src="assets/img/red-fcu-logo-96.png" alt="" width="28" height="28">
+          <span class="brand-name">Red<span class="brand-accent">FCU</span></span>
+        </a>
+  
+        <div class="header-tools">
+          <button class="theme-toggle icon-btn" type="button" data-theme-toggle aria-label="Switch to light theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path>
+            </svg>
+          </button>
+  
+          <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">
+            <svg class="nav-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"></path>
+            </svg>
+            <svg class="nav-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="M5 5l14 14M19 5L5 19"></path>
+            </svg>
+            <span data-nav-label>Menu</span>
+          </button>
+        </div>
+  
+        <nav class="site-nav" id="site-nav" aria-label="Primary">
+          <ul>
+            <li><a href="home.html">Home</a></li>
+            <li><a href="getting-started.html">Getting Started</a></li>
+            <li><a href="downloads.html">Downloads</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="troubleshooting.html">Troubleshooting</a></li>
+            <li><a href="community.html">Community &amp; Support</a></li>
+            <li><a href="socials.html">Socials</a></li>
+            <li><a href="programs.html">Programs</a></li>
+            <li><a href="publishing.html" aria-current="page">Publishing</a></li>
+            <li><a href="blacklist.html">Blacklist</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="emojis.html">Emojis</a></li>
+            <li><a href="search.html">Search</a></li>
+            <li><a href="graphics-guide.html">Graphics guide</a></li>
+            <li><a href="verification.html">Badge guidelines</a></li>
+            <li><a href="accessibility.html">Accessibility</a></li>
+            <li><a href="pc-check.html">PC requirements checker</a></li>
+            <li><a href="credits.html">Credits</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+  <main id="main" tabindex="-1">
+    <div class="page-hero">
+      <div class="container">
+        <img class="hero-mark" src="assets/img/red-fcu-logo-192.png" alt="Red Federal Code Union emblem: a white four-pointed star on a black field, inside a dark red circle" width="84" height="84">
+        <p class="kicker">Programs &middot; Publishing &middot; Application</p>
+        <h1>Apply to publish with RedFCU</h1>
+        <p class="lede">This form builds a Publishing application file on your device. Nothing is submitted from this page. Send the file to a RedFCU staff member, who reviews it manually and replies with an outcome.</p>
+        <p class="program-state"><span class="program-status program-status-open"><span class="dot" aria-hidden="true"></span>Open for applications</span> <span class="program-state-note">Manual review. Applying does not guarantee a listing. Authors keep ownership and copyright.</span></p>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div class="container">
+        <div class="callout callout-warn">
+          <h2>Read this before you apply</h2>
+          <p>RedFCU Publishing is a public directory of digital books. Authors keep ownership and copyright. RedFCU asks only for permission to list the book, show the details you supply, display any permitted online reader text, and host any permitted free PDF file.</p>
+          <p>Paid titles are listed with a price, but RedFCU does not process payments and does not host paid files or restricted reader text. Paid authors handle purchase and access outside RedFCU. RedFCU may decline an application, ask for changes, or remove a listing later. RFCUFUL is not applied to an independent book unless you explicitly select it. Nothing on this page is legal advice. Read the <a href="publishing-guidelines.html">publishing guidelines</a> and the separate <a href="publishing-agreement.html">publishing agreement</a> first.</p>
+        </div>
+
+        <section aria-labelledby="apply-how-title">
+          <div class="section-head">
+            <p class="kicker">How it works</p>
+            <h2 id="apply-how-title">Three steps, and the middle one is yours</h2>
+            <p class="lede">The site cannot send anything for you. The application only reaches staff when you choose to send the downloaded file to a staff member yourself.</p>
+          </div>
+
+          <ol class="flow">
+            <li class="flow-item">
+              <span class="flow-num" aria-hidden="true">1</span>
+              <h3>Fill out the form</h3>
+              <p>Answer every required question about you and the book. Your answers stay in this browser until you close or reload the page.</p>
+            </li>
+            <li class="flow-item">
+              <span class="flow-num" aria-hidden="true">2</span>
+              <h3>Download the file</h3>
+              <p>The form creates a JSON file named after your book. It contains exactly what you entered, plus the date.</p>
+            </li>
+            <li class="flow-item">
+              <span class="flow-num" aria-hidden="true">3</span>
+              <h3>Send it to staff</h3>
+              <p>Send the file to a RedFCU staff member, for example through the RedFCU Discord. Do not post it publicly.</p>
+            </li>
+          </ol>
+        </section>
+
+        <div class="apply-layout">
+          <section class="apply-card" aria-labelledby="form-title">
+            <div class="apply-card-head">
+              <p class="kicker">Application</p>
+              <h2 id="form-title">Publishing application</h2>
+              <p>Fields marked <span class="req-mark" aria-hidden="true">*</span> are required. The form does not send, save, or upload anything.</p>
+            </div>
+
+            <div class="form-errors" data-apply-errors tabindex="-1" role="alert" hidden>
+              <h3>Check the form</h3>
+              <p data-apply-error-count></p>
+              <ul data-apply-error-list></ul>
+            </div>
+
+            <form class="apply-form" data-apply-form novalidate>
+              <fieldset class="form-set">
+                <legend>About you</legend>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="applicant-name">Your name or handle <span class="req-mark" aria-hidden="true">*</span></label>
+                    <input id="applicant-name" name="name" type="text" autocomplete="name" maxlength="120" aria-describedby="applicant-name-hint applicant-name-error">
+                    <p class="form-hint" id="applicant-name-hint">The name you are known by. Staff use it in the reply.</p>
+                    <p class="form-error" id="applicant-name-error" data-error-for="applicant-name"></p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="applicant-discord">Discord username <span class="req-mark" aria-hidden="true">*</span></label>
+                    <input id="applicant-discord" name="discord" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" aria-describedby="applicant-discord-hint applicant-discord-error">
+                    <p class="form-hint" id="applicant-discord-hint">Include the current username, not a display name or server nickname.</p>
+                    <p class="form-error" id="applicant-discord-error" data-error-for="applicant-discord"></p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="applicant-discord-id">Discord or Yapin user ID <span class="optional">Optional</span></label>
+                    <input id="applicant-discord-id" name="discordId" type="text" autocomplete="off" spellcheck="false" maxlength="36" aria-describedby="applicant-discord-id-hint applicant-discord-id-error">
+                    <p class="form-hint" id="applicant-discord-id-hint">A numeric Discord ID, or a Yapin ID in the form 8a2c94c1-de91-4e73-a425-dfd178c390dc. Either one helps staff confirm they are messaging the right person.</p>
+                    <p class="form-error" id="applicant-discord-id-error" data-error-for="applicant-discord-id"></p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="applicant-role">Your role <span class="req-mark" aria-hidden="true">*</span></label>
+                    <select id="applicant-role" name="role" aria-describedby="applicant-role-error">
+                      <option value="">Choose a role</option>
+                      <option value="author">Author</option>
+                      <option value="co-author">Co-author</option>
+                      <option value="rights-holder">Rights holder</option>
+                      <option value="authorized-representative">Authorized representative</option>
+                    </select>
+                    <p class="form-error" id="applicant-role-error" data-error-for="applicant-role"></p>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="form-set">
+                <legend>About the book</legend>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="book-title">Book title <span class="req-mark" aria-hidden="true">*</span></label>
+                    <input id="book-title" name="bookTitle" type="text" autocomplete="off" maxlength="120" aria-describedby="book-title-error">
+                    <p class="form-error" id="book-title-error" data-error-for="book-title"></p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="book-subtitle">Subtitle <span class="optional">Optional</span></label>
+                    <input id="book-subtitle" name="bookSubtitle" type="text" autocomplete="off" maxlength="160" aria-describedby="book-subtitle-error">
+                    <p class="form-error" id="book-subtitle-error" data-error-for="book-subtitle"></p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="author-name">Author name shown on the listing <span class="req-mark" aria-hidden="true">*</span></label>
+                    <input id="author-name" name="authorName" type="text" autocomplete="off" maxlength="120" aria-describedby="author-name-hint author-name-error">
+                    <p class="form-hint" id="author-name-hint">A public name or pen name is fine. This is shown as the book&rsquo;s author.</p>
+                    <p class="form-error" id="author-name-error" data-error-for="author-name"></p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="rights-holder">Rights holder <span class="req-mark" aria-hidden="true">*</span></label>
+                    <input id="rights-holder" name="rightsHolder" type="text" autocomplete="off" maxlength="120" aria-describedby="rights-holder-hint rights-holder-error">
+                    <p class="form-hint" id="rights-holder-hint">The person or organization that owns the copyright. Use the same public name as the author if that is you.</p>
+                    <p class="form-error" id="rights-holder-error" data-error-for="rights-holder"></p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="book-genre">Genre <span class="req-mark" aria-hidden="true">*</span></label>
+                    <input id="book-genre" name="genre" type="text" autocomplete="off" maxlength="60" placeholder="For example: Reference" aria-describedby="book-genre-error">
+                    <p class="form-error" id="book-genre-error" data-error-for="book-genre"></p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="book-language">Language <span class="req-mark" aria-hidden="true">*</span></label>
+                    <input id="book-language" name="language" type="text" autocomplete="off" maxlength="40" value="English" aria-describedby="book-language-error">
+                    <p class="form-error" id="book-language-error" data-error-for="book-language"></p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="published-date">Publication date <span class="req-mark" aria-hidden="true">*</span></label>
+                    <input id="published-date" name="published" type="date" aria-describedby="published-date-hint published-date-error">
+                    <p class="form-hint" id="published-date-hint">The date shown on the listing. Use a real date that is not in the future.</p>
+                    <p class="form-error" id="published-date-error" data-error-for="published-date"></p>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="book-description">Short description <span class="req-mark" aria-hidden="true">*</span></label>
+                  <textarea id="book-description" name="description" rows="3" maxlength="600" aria-describedby="book-description-hint book-description-error"></textarea>
+                  <p class="form-hint" id="book-description-hint">One or two public-safe sentences shown in the directory. At least 20 characters. Do not include private information.</p>
+                  <p class="form-hint form-count"><span data-count-for="book-description">0</span> / 600</p>
+                  <p class="form-error" id="book-description-error" data-error-for="book-description"></p>
+                </div>
+
+                <div class="form-field">
+                  <label for="book-long-description">Longer description <span class="optional">Optional</span></label>
+                  <textarea id="book-long-description" name="longDescription" rows="4" maxlength="3000" aria-describedby="book-long-description-hint book-long-description-error"></textarea>
+                  <p class="form-hint" id="book-long-description-hint">More detail for the book&rsquo;s own page. Public-safe information only.</p>
+                  <p class="form-hint form-count"><span data-count-for="book-long-description">0</span> / 3000</p>
+                  <p class="form-error" id="book-long-description-error" data-error-for="book-long-description"></p>
+                </div>
+
+                <div class="form-field">
+                  <label for="evidence">Ownership or authorization evidence <span class="req-mark" aria-hidden="true">*</span></label>
+                  <textarea id="evidence" name="evidence" rows="5" maxlength="4000" aria-describedby="evidence-hint evidence-error"></textarea>
+                  <p class="form-hint" id="evidence-hint">List public links and say what each one shows. Useful evidence includes an author page or profile naming you, a public rights or copyright statement, a repository or publisher page that connects you to the book, or a public post from the book&rsquo;s own account. One item per line. Do not include private documents or personal information.</p>
+                  <p class="form-hint form-count"><span data-count-for="evidence">0</span> / 4000</p>
+                  <p class="form-error" id="evidence-error" data-error-for="evidence"></p>
+                </div>
+              </fieldset>
+
+              <fieldset class="form-set">
+                <legend>Pricing, access, and license</legend>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="book-pricing">Pricing <span class="req-mark" aria-hidden="true">*</span></label>
+                    <select id="book-pricing" name="pricing" aria-describedby="book-pricing-error">
+                      <option value="">Choose free or paid</option>
+                      <option value="free">Free</option>
+                      <option value="paid">Paid</option>
+                    </select>
+                    <p class="form-error" id="book-pricing-error" data-error-for="book-pricing"></p>
+                  </div>
+
+                  <div class="form-field" data-show-when="pricing:paid" hidden>
+                    <label for="book-price">Price shown on the listing <span class="req-mark" aria-hidden="true">*</span></label>
+                    <input id="book-price" name="price" type="text" autocomplete="off" maxlength="40" placeholder="For example: USD 5.00" aria-describedby="book-price-hint book-price-error">
+                    <p class="form-hint" id="book-price-hint">Required for paid titles. RedFCU does not process the payment; this is display text for the listing.</p>
+                    <p class="form-error" id="book-price-error" data-error-for="book-price"></p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="book-license">License <span class="req-mark" aria-hidden="true">*</span></label>
+                    <select id="book-license" name="license" aria-describedby="book-license-hint book-license-error">
+                      <option value="">Choose a license</option>
+                      <option value="all-rights-reserved">All rights reserved</option>
+                      <option value="cc-by-4.0">Creative Commons Attribution 4.0 (CC BY 4.0)</option>
+                      <option value="cc-by-sa-4.0">Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)</option>
+                      <option value="cc-by-nc-4.0">Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0)</option>
+                      <option value="cc-by-nc-sa-4.0">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0)</option>
+                      <option value="cc-by-nd-4.0">Creative Commons Attribution-NoDerivatives 4.0 (CC BY-ND 4.0)</option>
+                      <option value="cc-by-nc-nd-4.0">Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 (CC BY-NC-ND 4.0)</option>
+                      <option value="cc0-1.0">CC0 1.0 public domain dedication</option>
+                      <option value="rfcful-1.0">RedFCU Free Use License (RFCUFUL) 1.0.0</option>
+                      <option value="other">Other license</option>
+                    </select>
+                    <p class="form-hint" id="book-license-hint">Choose the license that applies to the book. RFCUFUL is a custom source-available license and is not applied automatically. If you are unsure, seek your own advice.</p>
+                    <p class="form-error" id="book-license-error" data-error-for="book-license"></p>
+                  </div>
+
+                  <div class="form-field" data-show-when="license:other" hidden>
+                    <label for="book-license-other">Other license name <span class="req-mark" aria-hidden="true">*</span></label>
+                    <input id="book-license-other" name="licenseOther" type="text" autocomplete="off" maxlength="80" aria-describedby="book-license-other-hint book-license-other-error">
+                    <p class="form-hint" id="book-license-other-hint">Name the license exactly as it should appear on the listing. Staff may ask for a public link to its text.</p>
+                    <p class="form-error" id="book-license-other-error" data-error-for="book-license-other"></p>
+                  </div>
+                </div>
+
+                <div class="form-field" id="access-field" aria-describedby="access-hint access-error">
+                  <fieldset class="publishing-check-set">
+                    <legend>Access method offered <span class="req-mark" aria-hidden="true">*</span></legend>
+                    <p class="form-hint" id="access-hint">Choose at least one. For a paid title, these are the access methods the author offers externally; RedFCU hosts neither a paid PDF nor paid reader text.</p>
+                    <div class="form-checks">
+                      <label class="form-check"><input id="access-online" name="access" type="checkbox" value="online"> <span>Online reading</span></label>
+                      <label class="form-check"><input id="access-pdf" name="access" type="checkbox" value="pdf"> <span>Downloadable PDF</span></label>
+                    </div>
+                  </fieldset>
+                  <p class="form-error" id="access-error" data-error-for="access-field"></p>
+                </div>
+
+                <div class="form-field" data-show-when="pricing:paid" hidden>
+                  <label for="book-access-url">Author purchase or access link <span class="req-mark" aria-hidden="true">*</span></label>
+                  <input id="book-access-url" name="accessUrl" type="text" autocomplete="off" spellcheck="false" maxlength="300" placeholder="https:// or mailto:" aria-describedby="book-access-url-hint book-access-url-error">
+                  <p class="form-hint" id="book-access-url-hint">Required for paid titles. A public https:// page or a mailto: address where readers arrange purchase and access with the author. Do not include payment card details or private information.</p>
+                  <p class="form-error" id="book-access-url-error" data-error-for="book-access-url"></p>
+                </div>
+
+                <div class="form-field" data-show-when="pricing:paid" hidden>
+                  <label for="book-access-note">Paid access note <span class="optional">Optional</span></label>
+                  <textarea id="book-access-note" name="accessNote" rows="2" maxlength="500" aria-describedby="book-access-note-hint book-access-note-error"></textarea>
+                  <p class="form-hint" id="book-access-note-hint">Short plain-text note about how paid access works, such as the format delivered or where to ask questions. RedFCU adds a standard note that it does not process payments or host paid files.</p>
+                  <p class="form-hint form-count"><span data-count-for="book-access-note">0</span> / 500</p>
+                  <p class="form-error" id="book-access-note-error" data-error-for="book-access-note"></p>
+                </div>
+
+                <div class="form-field">
+                  <label for="notes">Anything else <span class="optional">Optional</span></label>
+                  <textarea id="notes" name="notes" rows="3" maxlength="2000" aria-describedby="notes-hint notes-error"></textarea>
+                  <p class="form-hint" id="notes-hint">Context that does not fit above, such as a planned reader-text or PDF delivery method for a free title. Do not include private information.</p>
+                  <p class="form-hint form-count"><span data-count-for="notes">0</span> / 2000</p>
+                  <p class="form-error" id="notes-error" data-error-for="notes"></p>
+                </div>
+              </fieldset>
+
+              <fieldset class="form-set" id="confirmations-field" tabindex="-1">
+                <legend>Confirmations</legend>
+                <p class="form-hint">All seven confirmations are required.</p>
+                <div class="form-checks">
+                  <label class="form-check"><input id="confirm-accurate" name="confirmAccurate" type="checkbox"> <span>The information I have given is accurate and complete to the best of my knowledge.</span></label>
+                  <label class="form-check"><input id="confirm-authority" name="confirmAuthority" type="checkbox"> <span>I am the author, rights holder, or an authorized representative able to submit this book.</span></label>
+                  <label class="form-check"><input id="confirm-rights" name="confirmRights" type="checkbox"> <span>I keep ownership and copyright of the book, and I give RedFCU permission to list it as described in the publishing agreement.</span></label>
+                  <label class="form-check"><input id="confirm-license-choice" name="confirmLicenseChoice" type="checkbox"> <span>I chose the license for this book myself, and I understand RFCUFUL is not applied automatically to independent books.</span></label>
+                  <label class="form-check"><input id="confirm-access-pricing" name="confirmAccessPricing" type="checkbox"> <span>I understand that RedFCU does not process payments or host paid book files or restricted reader text, and that paid authors manage purchase and access outside RedFCU.</span></label>
+                  <label class="form-check"><input id="confirm-decision" name="confirmDecision" type="checkbox"> <span>I understand RedFCU may decline the application or later correct or remove a listing, and that applying does not guarantee a listing.</span></label>
+                  <label class="form-check"><input id="confirm-agreement" name="confirmAgreement" type="checkbox"> <span>I have read the publishing guidelines and the publishing agreement, and I agree to them for this listing.</span></label>
+                </div>
+                <p class="form-error" id="confirmations-error" data-error-for="confirmations-field"></p>
+              </fieldset>
+
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Download application file</button>
+                <button class="btn btn-secondary" type="button" data-apply-clear>Clear form</button>
+              </div>
+              <p class="staff-msg" data-apply-msg role="status"></p>
+            </form>
+
+            <section class="apply-result" data-apply-result hidden aria-labelledby="result-title" tabindex="-1">
+              <span class="icon-tile" aria-hidden="true">
+                <svg class="icon" focusable="false"><use href="#i-file"></use></svg>
+              </span>
+              <div>
+                <p class="kicker">File ready</p>
+                <h2 id="result-title">Your application file has been downloaded</h2>
+                <p data-apply-result-copy>The file is named <strong data-apply-file></strong>. Send it to a RedFCU staff member. Nothing has been sent automatically.</p>
+                <ol class="apply-result-steps">
+                  <li>Find a RedFCU staff member, for example in the RedFCU Discord.</li>
+                  <li>Send the JSON file privately. Do not post it in a public channel.</li>
+                  <li>Keep the file. Staff may ask you to send it again if it is lost.</li>
+                </ol>
+                <div class="form-actions">
+                  <button class="btn btn-secondary" type="button" data-apply-again>Download again</button>
+                  <button class="btn btn-secondary" type="button" data-apply-copy>Copy JSON instead</button>
+                </div>
+                <p class="staff-msg" data-apply-result-msg role="status"></p>
+              </div>
+            </section>
+          </section>
+
+          <aside class="apply-aside" aria-label="Application details and privacy">
+            <div class="apply-aside-card">
+              <p class="kicker">At a glance</p>
+              <dl class="fact-list">
+                <div class="fact">
+                  <dt>Cost</dt>
+                  <dd>Free. RedFCU does not charge for review or for a listing.</dd>
+                </div>
+                <div class="fact">
+                  <dt>Account</dt>
+                  <dd>No RedFCU account is needed. A Discord account helps staff reply.</dd>
+                </div>
+                <div class="fact">
+                  <dt>Submission</dt>
+                  <dd>A JSON file you download and send to staff yourself.</dd>
+                </div>
+                <div class="fact">
+                  <dt>Decision</dt>
+                  <dd>Manual review. Accepted, declined, or a request for changes.</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="apply-aside-card">
+              <p class="kicker">What staff look at</p>
+              <ul class="apply-review-list">
+                <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Whether the book details are clear, complete, and public-safe</li>
+                <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Whether you own the book or are authorized to represent the rights holder</li>
+                <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Whether the evidence links are public and consistent</li>
+                <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Whether the pricing, access method, and license are stated correctly</li>
+                <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Whether a paid listing uses an external purchase or access route and leaves hosted files empty</li>
+              </ul>
+              <p class="apply-aside-note">Staff may ask follow-up questions. A decision can take time, and a decline does not have to be explained in detail.</p>
+            </div>
+
+            <div class="apply-aside-card">
+              <p class="kicker">Your data</p>
+              <p class="apply-aside-note">The form builds a file in this browser. It does not send, save, or upload anything, and no analytics run on this page.</p>
+              <p class="apply-aside-note">If you send the file to staff through Discord or email, that service&rsquo;s own privacy terms cover the message. Staff review the file in their browser; the website itself stores no application.</p>
+              <p class="apply-aside-note"><a href="privacy.html">Privacy details</a></p>
+              <p class="apply-aside-note"><a href="publishing-guidelines.html">Publishing guidelines</a> &middot; <a href="publishing-agreement.html">Publishing agreement</a></p>
+            </div>
+          </aside>
+        </div>
+
+        <section class="notice" aria-labelledby="outcome-title">
+          <div>
+            <p class="kicker">After review</p>
+            <h2 id="outcome-title">Accepted, declined, or changes requested</h2>
+            <p>If the application is accepted, staff add the book to the Publishing directory and reply with the listing details. Authors keep ownership and copyright. If a listing needs changes, staff explain what is needed and you can send a corrected application. If it is declined, staff tell you the outcome and you may apply again later.</p>
+            <p>A listing can be corrected or removed later if details change, the author asks, or a concern is raised. Removing a listing cannot undo copies readers already downloaded or saved.</p>
+          </div>
+          <a class="btn btn-secondary" href="publishing.html">Back to Publishing</a>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href="home.html" aria-label="RedFCU home">
+              <img src="assets/img/red-fcu-logo-96.png" alt="" width="28" height="28">
+              <span class="brand-name">Red<span class="brand-accent">FCU</span></span>
+            </a>
+            <p>AI software from RedFCU: an assistant inside the Unity Editor, with an AI antivirus and a VS Code Assistant in development.</p>
+            <p class="footer-note">A free project. No analytics, no accounts, no tracking on this site.</p>
+            <p class="footer-note">Independent project. Not a bank or financial institution. Not a government, law-enforcement, or federal agency.</p>
+          </div>
+  
+          <nav class="footer-col" aria-label="Footer site navigation">
+            <h2>Site</h2>
+            <ul>
+              <li><a href="home.html">Home</a></li>
+              <li><a href="getting-started.html">Getting Started</a></li>
+              <li><a href="downloads.html">Downloads</a></li>
+              <li><a href="faq.html">FAQ</a></li>
+              <li><a href="troubleshooting.html">Troubleshooting</a></li>
+              <li><a href="community.html">Community &amp; Support</a></li>
+              <li><a href="socials.html">Socials</a></li>
+              <li><a href="programs.html">Programs</a></li>
+              <li><a href="publishing.html">Publishing</a></li>
+              <li><a href="blacklist.html">Blacklist</a></li>
+              <li><a href="about.html">About</a></li>
+            </ul>
+          </nav>
+  
+          <div class="footer-col">
+            <h2>Socials</h2>
+            <ul>
+              <li><a href="https://discord.gg/Hj7wKR7rqj" target="_blank" rel="noopener">Discord<span class="ext" aria-hidden="true">&#8599;</span><span class="sr-only"> (external site)</span></a></li>
+              <li><a data-yapin-link href="https://yapin.gg/invite/CKgjRGCWEQ" target="_blank" rel="noopener">Yapin<span class="ext" aria-hidden="true">&#8599;</span><span class="sr-only"> (external site)</span></a></li>
+              <li><a href="https://www.youtube.com/@Red-Federal-Code-Union" target="_blank" rel="noopener">YouTube<span class="ext" aria-hidden="true">&#8599;</span><span class="sr-only"> (external site)</span></a></li>
+              <li><a href="https://x.com/Red_FCU" target="_blank" rel="noopener">X<span class="ext" aria-hidden="true">&#8599;</span><span class="sr-only"> (external site)</span></a></li>
+              <li><a href="https://github.com/TXSRP/Red-Federal-Code-Union" target="_blank" rel="noopener">GitHub<span class="ext" aria-hidden="true">&#8599;</span><span class="sr-only"> (external site)</span></a></li>
+            </ul>
+          </div>
+  
+          <div class="footer-col">
+            <h2>Project</h2>
+            <ul>
+              <li><a href="privacy.html">Privacy</a></li>
+              <li><a href="licensing.html">Licensing</a></li>
+              <li><a href="index.html">Public resources</a></li>
+              <li><a href="emojis.html">Emojis</a></li>
+              <li><a href="search.html">Search</a></li>
+              <li><a href="graphics-guide.html">Graphics guide</a></li>
+              <li><a href="verification.html">Badge guidelines</a></li>
+              <li><a href="accessibility.html">Accessibility</a></li>
+              <li><a href="pc-check.html">PC requirements checker</a></li>
+              <li><a href="credits.html">Credits</a></li>
+              <li><a href="https://github.com/TXSRP/CodePilot" target="_blank" rel="noopener">GitHub repository<span class="ext" aria-hidden="true">&#8599;</span><span class="sr-only"> (external site)</span></a></li>
+              <li><a href="https://ollama.com/" target="_blank" rel="noopener">Ollama website<span class="ext" aria-hidden="true">&#8599;</span><span class="sr-only"> (external site)</span></a></li>
+            </ul>
+          </div>
+        </div>
+  
+        <div class="footer-bottom">
+          <p class="footer-copy">&copy; 2026 RedFCU. All rights reserved for original website content, design, graphics, and branding, except where otherwise stated. Unauthorized reproduction or redistribution of protected website materials is prohibited without permission.</p>
+          <p>RedFCU &middot; <span data-year>2026</span></p>
+          <p>Static site, hand-built. <a href="privacy.html">Privacy details</a>.</p>
+        </div>
+      </div>
+    </footer>
+
+  <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+      <symbol id="i-community" viewBox="0 0 24 24">
+        <circle cx="9" cy="8.4" r="3.2" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5"></circle>
+        <circle cx="16.4" cy="9.6" r="2.4" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"></circle>
+        <path d="M3.4 19.2c0-2.9 2.5-4.8 5.6-4.8s5.6 1.9 5.6 4.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+        <path d="M15.4 14.8c2.6.2 4.5 1.9 4.5 4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+      </symbol>
+      <symbol id="i-file" viewBox="0 0 24 24">
+        <path d="M6 3.4h7.2L19 9.2V20a1.4 1.4 0 0 1-1.4 1.4H6A1.4 1.4 0 0 1 4.6 20V4.8A1.4 1.4 0 0 1 6 3.4Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+        <path d="M13 3.7V9h5.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+        <path d="M8 13.1h8M8 16.6h8M8 9.6h2.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+      </symbol>
+      <symbol id="i-send" viewBox="0 0 24 24">
+        <path d="m20.4 3.8-7.1 16.3-2.7-6.5-6.5-2.7Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+        <path d="m10.6 13.6 4.4-4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.18"></circle>
+        <path d="m8.2 12.3 2.6 2.6 5-5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3.4 19 6v5.6c0 4-2.9 7.4-7 8.9-4.1-1.5-7-4.9-7-8.9V6Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+        <path d="m8.8 11.9 2.2 2.2 4.2-4.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3.6v10.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+        <path d="m8 10.4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M4.6 16.4v2.2a1.6 1.6 0 0 0 1.6 1.6h11.6a1.6 1.6 0 0 0 1.6-1.6v-2.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+      </symbol>
+      <symbol id="i-book" viewBox="0 0 24 24">
+      <path d="M4.5 5.4c1.9-.6 3.9-.3 5.6.9v12.4c-1.7-1.2-3.7-1.5-5.6-.9Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+      <path d="M19.5 5.4c-1.9-.6-3.9-.3-5.6.9v12.4c1.7-1.2 3.7-1.5 5.6-.9Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+      <path d="M10.1 6.3 12 7.5l1.9-1.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+    </symbol>
+  </svg>
+</body>
+</html>

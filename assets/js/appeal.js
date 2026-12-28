@@ -70,6 +70,95 @@
     return String(text || "").replace(/\s+/g, " ").trim();
   }
 
+  function normaliseType(value) {
+    var text = collapse(value).toLowerCase();
+
+    if (text.length > 30 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(text)) {
+      return "";
+    }
+
+    return text;
+  }
+
+  function typeLabel(type) {
+    if (type === "user") {
+      return "User";
+    }
+
+    if (type === "company") {
+      return "Company";
+    }
+
+    var normalised = normaliseType(type);
+
+    if (!normalised) {
+      return "Listing";
+    }
+
+    return normalised
+      .split("-")
+      .map(function (part) {
+        return part.charAt(0).toUpperCase() + part.slice(1);
+      })
+      .join(" ");
+  }
+
+  function syncTypeOptions(types) {
+    var select = document.getElementById("appeal-type");
+
+    if (!select || !Array.isArray(types) || !types.length) {
+      return;
+    }
+
+    var current = normaliseType(select.value);
+    var cleaned = [];
+    var seen = {};
+
+    for (var i = 0; i < types.length; i += 1) {
+      var item = types[i];
+      var type = normaliseType(item && typeof item === "object" ? item.type : item);
+
+      if (!type || Object.prototype.hasOwnProperty.call(seen, type)) {
+        continue;
+      }
+
+      seen[type] = true;
+      cleaned.push({
+        type: type,
+        label:
+          item && typeof item === "object" && item.label
+            ? collapse(item.label)
+            : typeLabel(type)
+      });
+    }
+
+    if (!cleaned.length) {
+      return;
+    }
+
+    select.textContent = "";
+
+    var placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Choose a type";
+    select.appendChild(placeholder);
+
+    var hasCurrent = false;
+
+    for (var c = 0; c < cleaned.length; c += 1) {
+      var option = document.createElement("option");
+      option.value = cleaned[c].type;
+      option.textContent = cleaned[c].label || typeLabel(cleaned[c].type);
+      select.appendChild(option);
+
+      if (cleaned[c].type === current) {
+        hasCurrent = true;
+      }
+    }
+
+    select.value = hasCurrent ? current : "";
+  }
+
   function isHttpsUrl(text) {
     if (!/^https:\/\/[^\s]+$/i.test(text)) {
       return false;
@@ -135,7 +224,7 @@
 
   function validate() {
     var errors = [];
-    var listingType = value("appeal-type");
+    var listingType = normaliseType(value("appeal-type"));
     var listedName = collapse(value("appeal-listed-name"));
     var currentName = collapse(value("appeal-current-name"));
     var replyEmail = value("appeal-reply-email");
@@ -144,10 +233,10 @@
     var lines = evidenceLines();
     var privateKind;
 
-    if (listingType !== "user" && listingType !== "company") {
+    if (!listingType) {
       errors.push({
         id: "appeal-type",
-        text: "Choose whether the listing is for a user or a company."
+        text: "Choose the listing type shown on the public list."
       });
     }
 
@@ -472,14 +561,13 @@
   }
 
   function buildMailto(data, fileName) {
-    var typeLabel = data.listingType === "company" ? "Company" : "User";
     var subject = "RedFCU blacklist appeal - " + data.listedName;
     var lines = [
       "Hello RedFCU staff,",
       "",
       "I am appealing a blacklist listing.",
       "",
-      "Listing type: " + typeLabel,
+      "Listing type: " + typeLabel(data.listingType),
       "Listed public name: " + data.listedName
     ];
 
@@ -674,13 +762,29 @@
       return;
     }
 
-    var type = trigger.getAttribute("data-appeal-prefill-type") || "";
+    var type = normaliseType(trigger.getAttribute("data-appeal-prefill-type") || "");
     var name = trigger.getAttribute("data-appeal-prefill-name") || "";
 
-    if (type === "user" || type === "company") {
+    if (type) {
       var typeField = document.getElementById("appeal-type");
 
       if (typeField) {
+        var hasOption = false;
+
+        for (var o = 0; o < typeField.options.length; o += 1) {
+          if (typeField.options[o].value === type) {
+            hasOption = true;
+            break;
+          }
+        }
+
+        if (!hasOption) {
+          var customOption = document.createElement("option");
+          customOption.value = type;
+          customOption.textContent = typeLabel(type);
+          typeField.appendChild(customOption);
+        }
+
         typeField.value = type;
         clearFieldError("appeal-type");
       }
@@ -765,6 +869,16 @@
   }
 
   document.addEventListener("click", prefillFromCard);
+
+  document.addEventListener("redfcu:blacklist-loaded", function (event) {
+    if (event && event.detail && Array.isArray(event.detail.types)) {
+      syncTypeOptions(event.detail.types);
+    }
+  });
+
+  if (Array.isArray(window.REDFCU_BLACKLIST_TYPES)) {
+    syncTypeOptions(window.REDFCU_BLACKLIST_TYPES);
+  }
 
   updateCounts();
 })();

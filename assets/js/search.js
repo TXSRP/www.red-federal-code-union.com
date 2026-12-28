@@ -143,6 +143,9 @@
     if (entry.c === "Page") {
       return entry.k ? "Page - " + entry.k : "Page";
     }
+    if (entry.c === "Book") {
+      return entry.k ? "Book - " + entry.k : "Book";
+    }
     return entry.c;
   }
 

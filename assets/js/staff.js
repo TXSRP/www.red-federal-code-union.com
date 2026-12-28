@@ -100,6 +100,8 @@
   var badge = null;
   var review = null;
   var appealReview = null;
+  var blacklistEditing = null;
+  var blacklistEditedOrigins = [];
   var publishedBlacklist = [];
   var blacklistEntries = [];
   var blacklistReady = false;
@@ -872,7 +874,7 @@
     "    </details>",
 
     '    <details class="staff-details" data-staff-review>',
-    "      <summary>Review a creator, community, project, or bot application</summary>",
+    "      <summary>Review a creator, community, project, bot, or publishing application</summary>",
     "      <p>Admin and owner only. Choose the <code>.json</code> file an applicant downloaded. It is read in this browser and is never uploaded. The file is unsigned and self-reported, so confirm who sent it and check the evidence yourself.</p>",
     '      <div class="staff-actions">',
     '        <button class="btn btn-secondary" type="button" data-review-pick>Choose application file</button>',
@@ -891,11 +893,24 @@
     "        </div>",
 
     '        <dl class="review-facts">',
-    '          <div><dt data-review-dt-project>Project</dt><dd data-review-project></dd></div>',
-    '          <div><dt data-review-dt-url>Project URL</dt><dd data-review-url></dd></div>',
-    '          <div><dt>Role claimed</dt><dd data-review-role></dd></div>',
-    '          <div><dt data-review-dt-platforms>Platforms</dt><dd data-review-platforms></dd></div>',
+    '          <div data-review-row-project><dt data-review-dt-project>Project</dt><dd data-review-project></dd></div>',
+    '          <div data-review-row-url><dt data-review-dt-url>Project URL</dt><dd data-review-url></dd></div>',
+    '          <div data-review-row-role><dt>Role claimed</dt><dd data-review-role></dd></div>',
+    '          <div data-review-row-platforms><dt data-review-dt-platforms>Platforms</dt><dd data-review-platforms></dd></div>',
     '          <div data-review-purpose-wrap hidden><dt>What the bot does</dt><dd data-review-purpose></dd></div>',
+    '          <div data-review-pub-title-wrap hidden><dt>Book title</dt><dd data-review-pub-title></dd></div>',
+    '          <div data-review-pub-subtitle-wrap hidden><dt>Subtitle</dt><dd data-review-pub-subtitle></dd></div>',
+    '          <div data-review-pub-author-wrap hidden><dt>Author name</dt><dd data-review-pub-author></dd></div>',
+    '          <div data-review-pub-rights-wrap hidden><dt>Rights holder</dt><dd data-review-pub-rights></dd></div>',
+    '          <div data-review-pub-genre-wrap hidden><dt>Genre</dt><dd data-review-pub-genre></dd></div>',
+    '          <div data-review-pub-language-wrap hidden><dt>Language</dt><dd data-review-pub-language></dd></div>',
+    '          <div data-review-pub-published-wrap hidden><dt>Publication date</dt><dd data-review-pub-published></dd></div>',
+    '          <div data-review-pub-pricing-wrap hidden><dt>Pricing</dt><dd data-review-pub-pricing></dd></div>',
+    '          <div data-review-pub-price-wrap hidden><dt>Price</dt><dd data-review-pub-price></dd></div>',
+    '          <div data-review-pub-access-wrap hidden><dt>Access method</dt><dd data-review-pub-access></dd></div>',
+    '          <div data-review-pub-access-url-wrap hidden><dt>Author access link</dt><dd data-review-pub-access-url></dd></div>',
+    '          <div data-review-pub-access-note-wrap hidden><dt>Paid access note</dt><dd data-review-pub-access-note></dd></div>',
+    '          <div data-review-pub-license-wrap hidden><dt>License</dt><dd data-review-pub-license></dd></div>',
     '          <div><dt>Discord</dt><dd data-review-discord></dd></div>',
     '          <div><dt>Discord or Yapin ID</dt><dd data-review-discord-id></dd></div>',
     '          <div><dt>File created</dt><dd data-review-created></dd></div>',
@@ -903,8 +918,13 @@
     '          <div data-review-member-wrap hidden><dt>Approximate members</dt><dd data-review-member></dd></div>',
     "        </dl>",
 
-    '        <p class="staff-gen-label">Evidence</p>',
+    '        <p class="staff-gen-label" data-review-evidence-label>Evidence</p>',
     '        <div class="review-evidence" data-review-evidence></div>',
+
+    '        <div data-review-pub-long-wrap hidden>',
+    '          <p class="staff-gen-label">Longer description</p>',
+    '          <div class="review-evidence" data-review-pub-long></div>',
+    "        </div>",
 
     '        <div data-review-notes-wrap hidden>',
     '          <p class="staff-gen-label">Notes</p>',
@@ -916,10 +936,10 @@
 
     '        <fieldset class="review-checks">',
     "          <legend>Review checklist</legend>",
-    "          <p>All five must be checked before a decision. Accept only when you have opened the evidence links and are satisfied that the applicant speaks for the project.</p>",
+    "          <p>All five must be checked before a decision. Accept only when you have opened the linked pages and evidence and are satisfied that the claims in the application are supported and accurate.</p>",
     '          <label><input type="checkbox" data-review-check> I confirmed the applicant&rsquo;s Discord identity with them.</label>',
-    '          <label><input type="checkbox" data-review-check> I opened the URL and the evidence links.</label>',
-    '          <label><input type="checkbox" data-review-check> I checked that the evidence supports ownership or authorization.</label>',
+    '          <label><input type="checkbox" data-review-check> I opened the linked pages and the evidence supplied.</label>',
+    '          <label><input type="checkbox" data-review-check> I checked that the evidence supports the ownership, authorization, or other claim made in the application.</label>',
     '          <label><input type="checkbox" data-review-check> I found no conflicting claim or unresolved concern.</label>',
     '          <label><input type="checkbox" data-review-check> I understand a decision is final for this file and must be sent to the applicant myself.</label>',
     "        </fieldset>",
@@ -937,23 +957,27 @@
     '        <p class="staff-msg" data-review-decision-msg role="status"></p>',
 
     '        <div class="staff-decision" data-review-accepted hidden tabindex="-1">',
-    '          <p class="staff-gen-label">Verification ID</p>',
-    '          <p class="staff-hash staff-gen-code" data-review-id></p>',
+    '          <div data-review-verification-block>',
+    '            <p class="staff-gen-label">Verification ID</p>',
+    '            <p class="staff-hash staff-gen-code" data-review-id></p>',
+    "          </div>",
     '          <p class="staff-gen-label">Message to send to the applicant</p>',
     '          <pre class="staff-code staff-message" data-review-accept-message></pre>',
     '          <div class="staff-actions">',
     '            <button class="staff-linkbtn" type="button" data-review-copy-accept>Copy message</button>',
     "          </div>",
-    '          <p class="staff-gen-label">Badge to send</p>',
-    '          <a class="review-badge-link" data-review-badge-image href="assets/img/redfcu-verified-creator-badge.png" download="redfcu-verified-creator-badge.png" aria-label="Download the RedFCU Verified Creator badge as a PNG">',
-    '            <img class="review-badge" data-review-badge-preview src="assets/img/redfcu-verified-creator-badge.png" alt="" width="512" height="512" decoding="async">',
-    "          </a>",
-    '          <p class="form-hint" data-review-badge-hint>This is the Verified Creator badge supplied by RedFCU. The review tool does not generate or alter badges. Click the badge or press Download badge PNG to save it, then send the file with the message above. If your browser opens the image instead of saving it, right-click or long-press it and choose Save image as&hellip;</p>',
-    '          <div class="staff-actions">',
-    '            <a class="btn btn-secondary" data-review-badge href="assets/img/redfcu-verified-creator-badge.png" download="redfcu-verified-creator-badge.png">Download badge PNG</a>',
+    '          <div data-review-badge-block>',
+    '            <p class="staff-gen-label">Badge to send</p>',
+    '            <a class="review-badge-link" data-review-badge-image href="assets/img/redfcu-verified-creator-badge.png" download="redfcu-verified-creator-badge.png" aria-label="Download the RedFCU Verified Creator badge as a PNG">',
+    '              <img class="review-badge" data-review-badge-preview src="assets/img/redfcu-verified-creator-badge.png" alt="" width="512" height="512" decoding="async">',
+    "            </a>",
+    '            <p class="form-hint" data-review-badge-hint>This is the Verified Creator badge supplied by RedFCU. The review tool does not generate or alter badges. Click the badge or press Download badge PNG to save it, then send the file with the message above. If your browser opens the image instead of saving it, right-click or long-press it and choose Save image as&hellip;</p>',
+    '            <div class="staff-actions">',
+    '              <a class="btn btn-secondary" data-review-badge href="assets/img/redfcu-verified-creator-badge.png" download="redfcu-verified-creator-badge.png">Download badge PNG</a>',
+    "            </div>",
+    '            <p class="staff-msg" data-review-badge-missing hidden></p>',
+    '            <p class="staff-msg" data-review-badge-msg role="status"></p>',
     "          </div>",
-    '          <p class="staff-msg" data-review-badge-missing hidden></p>',
-    '          <p class="staff-msg" data-review-badge-msg role="status"></p>',
     "        </div>",
 
     '        <div class="staff-decision" data-review-declined hidden tabindex="-1">',
@@ -1014,14 +1038,15 @@
     "    </details>",
 
     '    <details class="staff-details" data-staff-blacklist>',
-    '      <summary>Blacklisted users and companies <span class="staff-summary-badge" data-blacklist-summary hidden>Unpublished</span></summary>',
-    "      <p>Admin and owner only. Add a user or company to the public list at <code>assets/data/blacklist.json</code>. Each entry shows only a public username or company name, its status (Blacklisted, Pending, or Blacklist Revoked), a reason, and the date it was listed. Blacklisted means the restriction is in effect. Pending means the listing is under staff review and the restriction remains in effect until changed. Blacklist Revoked means the listing is kept on the public page with revoked status and the restriction is lifted. A Blacklisted or Pending listing limits the person or company from every program RedFCU operates and from RedFCU-owned Discord, Yapin, and other support servers only. It is not a legal finding. Never add private information such as legal names, addresses, phone numbers, IP addresses, ID numbers, or other personal details.</p>",
+    '      <summary>Blacklisted users, companies, and other listings <span class="staff-summary-badge" data-blacklist-summary hidden>Unpublished</span></summary>',
+    "      <p>Admin and owner only. Add, edit, or remove entries on the public list at <code>assets/data/blacklist.json</code>. Entries can be a user, a company, or a custom listing type. Each entry shows only a public name, its type, its status (Blacklisted, Pending, or Blacklist Revoked), a reason, and the date it was listed. Blacklisted means the restriction is in effect. Pending means the listing is under staff review and the restriction remains in effect until changed. Blacklist Revoked means the listing is kept on the public page with revoked status and the restriction is lifted. A Blacklisted or Pending listing limits the listed entity from every program RedFCU operates and from RedFCU-owned Discord, Yapin, and other support servers only. It is not a legal finding. Never add private information such as legal names, addresses, phone numbers, IP addresses, ID numbers, or other personal details.</p>",
     '      <div class="staff-grid">',
     '        <div class="staff-field">',
     '          <label for="staff-blacklist-type">Type</label>',
     '          <select id="staff-blacklist-type" data-blacklist-type>',
     '            <option value="user">User</option>',
     '            <option value="company">Company</option>',
+    '            <option value="__custom">Custom type...</option>',
     "          </select>",
     "        </div>",
     '        <div class="staff-field">',
@@ -1033,13 +1058,18 @@
     "          </select>",
     "        </div>",
     "      </div>",
+    '      <div class="staff-field" data-blacklist-custom-wrap hidden>',
+    '        <label for="staff-blacklist-custom-type">Custom type</label>',
+    '        <input id="staff-blacklist-custom-type" data-blacklist-custom-type type="text" maxlength="30" autocomplete="off" spellcheck="false" placeholder="e.g. community-group">',
+    '        <p class="form-hint">Lowercase letters, numbers, and single hyphens, up to 30 characters. Shown on the public list with each word capitalised.</p>',
+    "      </div>",
     '      <div class="staff-grid">',
     '        <div class="staff-field">',
     '          <label for="staff-blacklist-date">Date listed</label>',
     '          <input id="staff-blacklist-date" data-blacklist-date type="date">',
     "        </div>",
     "      </div>",
-    '      <p class="staff-field-note">Status is published with the listing. Change an existing entry by removing it from the working list and adding it again with the new status, reason, or date. A status-only change counts as unpublished until you download and publish blacklist.json.</p>',
+    '      <p class="staff-field-note">Each entry can be edited in place: select Edit on an entry, change the fields, and choose Save changes. Any edit or status-only change counts as unpublished until you download and publish blacklist.json.</p>',
     '      <div class="staff-field">',
     '        <div class="staff-field-head">',
     '          <label for="staff-blacklist-name" data-blacklist-name-label>Public username</label>',
@@ -1052,7 +1082,7 @@
     '        <select id="staff-blacklist-preset" data-blacklist-preset>',
     '          <option value="">Choose a preset to fill the reason</option>',
     "        </select>",
-    '        <p class="staff-field-note">Picking a preset replaces the reason below with editable, public-safe wording. Change it as needed before adding the entry.</p>',
+    '        <p class="staff-field-note">Picking a preset replaces the reason below with editable, public-safe wording. Change it as needed before saving the entry.</p>',
     "      </div>",
     '      <div class="staff-field">',
     '        <div class="staff-field-head">',
@@ -1064,6 +1094,7 @@
     "      </div>",
     '      <div class="staff-actions">',
     '        <button class="btn btn-secondary" type="button" data-blacklist-add>Add to list</button>',
+    '        <button class="staff-linkbtn" type="button" data-blacklist-cancel hidden>Cancel edit</button>',
     '        <button class="staff-linkbtn" type="button" data-blacklist-pick>Load blacklist.json from disk</button>',
     '        <input type="file" accept="application/json,.json" data-blacklist-file hidden>',
     "      </div>",
@@ -1081,7 +1112,7 @@
     "      </div>",
     '      <details class="staff-details">',
     "        <summary>How this list reaches visitors</summary>",
-    "        <p>Add or remove entries here, then press <strong>Download blacklist.json</strong>. Replace <code>assets/data/blacklist.json</code> in your copy of the site with the downloaded file, upload it to the repository at the same path, and commit. Visitors see the change after GitHub Pages republishes. Nothing is sent anywhere from this panel.</p>",
+    "        <p>Add, edit, or remove entries here, then press <strong>Download blacklist.json</strong>. Replace <code>assets/data/blacklist.json</code> in your copy of the site with the downloaded file, upload it to the repository at the same path, and commit. Visitors see the change after GitHub Pages republishes. Nothing is sent anywhere from this panel.</p>",
     '        <pre class="staff-code" data-blacklist-json></pre>',
     "      </details>",
     "    </details>",
@@ -1124,7 +1155,7 @@
     "          </div>",
     "        </div>",
     '        <p class="staff-field-note" data-appeal-review-nomatch hidden></p>',
-    "        <p class=\"staff-field-note\">Removing an entry changes only the working list in this browser. To keep the public record with the restriction lifted, remove the entry and add it again with status <strong>Blacklist Revoked</strong> in the blacklist section; use <strong>Pending</strong> while a listing is under review. Download <code>blacklist.json</code> from the blacklist section and publish it to update visitors. An appeal does not guarantee removal, change, or revocation.</p>",
+    "        <p class=\"staff-field-note\">Removing an entry changes only the working list in this browser. To keep the public record with the restriction lifted, remove the entry or edit it in the blacklist section and change its status to <strong>Blacklist Revoked</strong>; use <strong>Pending</strong> while a listing is under review. Download <code>blacklist.json</code> from the blacklist section and publish it to update visitors. An appeal does not guarantee removal, change, or revocation.</p>",
     '        <div class="staff-actions">',
     '          <button class="staff-linkbtn" type="button" data-appeal-review-clear>Close appeal</button>',
     "        </div>",
@@ -1348,6 +1379,8 @@
       linksPick: layer.querySelector("[data-links-pick]"),
       linksFile: layer.querySelector("[data-links-file]"),
       blacklistType: layer.querySelector("[data-blacklist-type]"),
+      blacklistCustomWrap: layer.querySelector("[data-blacklist-custom-wrap]"),
+      blacklistCustomType: layer.querySelector("[data-blacklist-custom-type]"),
       blacklistEntryStatus: layer.querySelector("[data-blacklist-entry-status]"),
       blacklistDate: layer.querySelector("[data-blacklist-date]"),
       blacklistName: layer.querySelector("[data-blacklist-name]"),
@@ -1357,6 +1390,7 @@
       blacklistReasonCount: layer.querySelector("[data-blacklist-reason-count]"),
       blacklistPreset: layer.querySelector("[data-blacklist-preset]"),
       blacklistAdd: layer.querySelector("[data-blacklist-add]"),
+      blacklistCancel: layer.querySelector("[data-blacklist-cancel]"),
       blacklistPick: layer.querySelector("[data-blacklist-pick]"),
       blacklistFile: layer.querySelector("[data-blacklist-file]"),
       blacklistMsg: layer.querySelector("[data-blacklist-msg]"),
@@ -1401,11 +1435,44 @@
       reviewDtProject: layer.querySelector("[data-review-dt-project]"),
       reviewUrl: layer.querySelector("[data-review-url]"),
       reviewDtUrl: layer.querySelector("[data-review-dt-url]"),
+      reviewRowProject: layer.querySelector("[data-review-row-project]"),
+      reviewRowUrl: layer.querySelector("[data-review-row-url]"),
+      reviewRowRole: layer.querySelector("[data-review-row-role]"),
+      reviewRowPlatforms: layer.querySelector("[data-review-row-platforms]"),
       reviewRole: layer.querySelector("[data-review-role]"),
       reviewPlatforms: layer.querySelector("[data-review-platforms]"),
       reviewDtPlatforms: layer.querySelector("[data-review-dt-platforms]"),
       reviewPurposeWrap: layer.querySelector("[data-review-purpose-wrap]"),
       reviewPurpose: layer.querySelector("[data-review-purpose]"),
+      reviewPubTitleWrap: layer.querySelector("[data-review-pub-title-wrap]"),
+      reviewPubTitle: layer.querySelector("[data-review-pub-title]"),
+      reviewPubSubtitleWrap: layer.querySelector("[data-review-pub-subtitle-wrap]"),
+      reviewPubSubtitle: layer.querySelector("[data-review-pub-subtitle]"),
+      reviewPubAuthorWrap: layer.querySelector("[data-review-pub-author-wrap]"),
+      reviewPubAuthor: layer.querySelector("[data-review-pub-author]"),
+      reviewPubRightsWrap: layer.querySelector("[data-review-pub-rights-wrap]"),
+      reviewPubRights: layer.querySelector("[data-review-pub-rights]"),
+      reviewPubGenreWrap: layer.querySelector("[data-review-pub-genre-wrap]"),
+      reviewPubGenre: layer.querySelector("[data-review-pub-genre]"),
+      reviewPubLanguageWrap: layer.querySelector("[data-review-pub-language-wrap]"),
+      reviewPubLanguage: layer.querySelector("[data-review-pub-language]"),
+      reviewPubPublishedWrap: layer.querySelector("[data-review-pub-published-wrap]"),
+      reviewPubPublished: layer.querySelector("[data-review-pub-published]"),
+      reviewPubPricingWrap: layer.querySelector("[data-review-pub-pricing-wrap]"),
+      reviewPubPricing: layer.querySelector("[data-review-pub-pricing]"),
+      reviewPubPriceWrap: layer.querySelector("[data-review-pub-price-wrap]"),
+      reviewPubPrice: layer.querySelector("[data-review-pub-price]"),
+      reviewPubAccessWrap: layer.querySelector("[data-review-pub-access-wrap]"),
+      reviewPubAccess: layer.querySelector("[data-review-pub-access]"),
+      reviewPubAccessUrlWrap: layer.querySelector("[data-review-pub-access-url-wrap]"),
+      reviewPubAccessUrl: layer.querySelector("[data-review-pub-access-url]"),
+      reviewPubAccessNoteWrap: layer.querySelector("[data-review-pub-access-note-wrap]"),
+      reviewPubAccessNote: layer.querySelector("[data-review-pub-access-note]"),
+      reviewPubLicenseWrap: layer.querySelector("[data-review-pub-license-wrap]"),
+      reviewPubLicense: layer.querySelector("[data-review-pub-license]"),
+      reviewPubLongWrap: layer.querySelector("[data-review-pub-long-wrap]"),
+      reviewPubLong: layer.querySelector("[data-review-pub-long]"),
+      reviewEvidenceLabel: layer.querySelector("[data-review-evidence-label]"),
       reviewCreatorWrap: layer.querySelector("[data-review-creator-wrap]"),
       reviewCreator: layer.querySelector("[data-review-creator]"),
       reviewMemberWrap: layer.querySelector("[data-review-member-wrap]"),
@@ -1424,6 +1491,8 @@
       reviewClear: layer.querySelector("[data-review-clear]"),
       reviewDecisionMsg: layer.querySelector("[data-review-decision-msg]"),
       reviewAccepted: layer.querySelector("[data-review-accepted]"),
+      reviewVerificationBlock: layer.querySelector("[data-review-verification-block]"),
+      reviewBadgeBlock: layer.querySelector("[data-review-badge-block]"),
       reviewID: layer.querySelector("[data-review-id]"),
       reviewAcceptMessage: layer.querySelector("[data-review-accept-message]"),
       reviewCopyAccept: layer.querySelector("[data-review-copy-accept]"),
@@ -2778,6 +2847,7 @@
   var COMMUNITY_APPLICATION_TYPE = "redfcu.verified-community.application";
   var PROJECT_APPLICATION_TYPE = "redfcu.verified-project.application";
   var BOT_APPLICATION_TYPE = "redfcu.verified-bot.application";
+  var PUBLISHING_APPLICATION_TYPE = "redfcu.publishing.application";
   var APPLICATION_LIMIT = 262144;
 
   var ROLE_LABELS = {
@@ -2827,6 +2897,41 @@
     yapin: "Yapin",
     other: "Other"
   };
+
+  var PUBLISHING_ROLE_LABELS = {
+    author: "Author",
+    "co-author": "Co-author",
+    "rights-holder": "Rights holder",
+    "authorized-representative": "Authorized representative"
+  };
+
+  var PUBLISHING_LICENSE_LABELS = {
+    "all-rights-reserved": "All rights reserved",
+    "cc-by-4.0": "Creative Commons Attribution 4.0 (CC BY 4.0)",
+    "cc-by-sa-4.0": "Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)",
+    "cc-by-nc-4.0": "Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0)",
+    "cc-by-nc-sa-4.0": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0)",
+    "cc-by-nd-4.0": "Creative Commons Attribution-NoDerivatives 4.0 (CC BY-ND 4.0)",
+    "cc-by-nc-nd-4.0": "Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 (CC BY-NC-ND 4.0)",
+    "cc0-1.0": "CC0 1.0 public domain dedication",
+    "rfcful-1.0": "RedFCU Free Use License (RFCUFUL) 1.0.0",
+    other: "Other license"
+  };
+
+  var PUBLISHING_ACCESS_LABELS = {
+    online: "Online reading",
+    pdf: "Downloadable PDF"
+  };
+
+  var PUBLISHING_CONFIRM_LABELS = [
+    ["accurate", "Information is accurate and complete"],
+    ["authority", "Author, rights holder, or authorized representative for this book"],
+    ["rights", "Keeps ownership and copyright and gives RedFCU permission to list the book"],
+    ["licenseChoice", "Chose the license and understands RFCUFUL is not applied automatically"],
+    ["accessPricing", "Understands RedFCU does not process payments or host paid files or restricted reader text"],
+    ["mayDecline", "Understands RedFCU may decline, correct, or remove a listing"],
+    ["agreement", "Has read the publishing guidelines and publishing agreement and agrees to them"]
+  ];
 
   var BADGE_SOURCES = {
     creator: "assets/img/redfcu-verified-creator-badge.png",
@@ -2970,6 +3075,10 @@
     );
   }
 
+  function isPaidAccessUrl(text) {
+    return isWebUrl(text) || /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+(?:\?[^\s]*)?$/i.test(text);
+  }
+
   function sanitiseApplication(data) {
     if (!data || typeof data !== "object" || Array.isArray(data)) {
       return null;
@@ -2985,6 +3094,10 @@
 
     if (data.type === BOT_APPLICATION_TYPE && data.version === 1) {
       return sanitiseBotApplication(data);
+    }
+
+    if (data.type === PUBLISHING_APPLICATION_TYPE && data.version === 1) {
+      return sanitisePublishingApplication(data);
     }
 
     if (data.type !== APPLICATION_TYPE || data.version !== 1) {
@@ -3317,6 +3430,174 @@
     };
   }
 
+  function sanitisePublishingApplication(data) {
+    var app = data.application;
+
+    if (!app || typeof app !== "object" || Array.isArray(app)) {
+      return null;
+    }
+
+    var created = cleanText(data.created, 40, true);
+
+    if (!created || isNaN(new Date(created).getTime())) {
+      return null;
+    }
+
+    var name = cleanText(app.name, 120, true);
+    var discord = cleanText(app.discord, 80, true);
+    var discordId = cleanText(app.discordId === undefined ? "" : app.discordId, 36, false);
+    var role = cleanText(app.role, 40, true);
+    var bookTitle = cleanText(app.bookTitle, 120, true);
+    var subtitle = cleanText(app.subtitle === undefined ? "" : app.subtitle, 160, false);
+    var authorName = cleanText(app.authorName, 120, true);
+    var rightsHolder = cleanText(app.rightsHolder, 120, true);
+    var genre = cleanText(app.genre, 60, true);
+    var language = cleanText(app.language, 40, true);
+    var published = cleanText(app.published, 10, true);
+    var description = cleanText(app.description, 600, true);
+    var longDescription = cleanText(
+      app.longDescription === undefined ? "" : app.longDescription,
+      3000,
+      false
+    );
+    var evidence = cleanText(app.evidence, 4000, true);
+    var pricing = cleanText(app.pricing, 10, true);
+    var price = cleanText(app.price === undefined ? "" : app.price, 40, false);
+    var accessUrl = cleanText(app.accessUrl === undefined ? "" : app.accessUrl, 300, false);
+    var accessNote = cleanText(app.accessNote === undefined ? "" : app.accessNote, 500, false);
+    var license = cleanText(app.license, 40, true);
+    var licenseOther = cleanText(app.licenseOther === undefined ? "" : app.licenseOther, 80, false);
+    var notes = cleanText(app.notes === undefined ? "" : app.notes, 2000, false);
+
+    if (
+      !name ||
+      !discord ||
+      !role ||
+      !bookTitle ||
+      subtitle === null ||
+      !authorName ||
+      !rightsHolder ||
+      !genre ||
+      !language ||
+      !published ||
+      !description ||
+      longDescription === null ||
+      !evidence ||
+      !pricing ||
+      price === null ||
+      accessUrl === null ||
+      accessNote === null ||
+      !license ||
+      licenseOther === null ||
+      notes === null ||
+      discordId === null
+    ) {
+      return null;
+    }
+
+    if (
+      !PUBLISHING_ROLE_LABELS[role] ||
+      /^https?:\/\//i.test(discord) ||
+      (discordId && !isUserId(discordId))
+    ) {
+      return null;
+    }
+
+    if (
+      !isRealDate(published) ||
+      published > todayISO() ||
+      description.length < 20 ||
+      evidence.length < 10
+    ) {
+      return null;
+    }
+
+    if (pricing !== "free" && pricing !== "paid") {
+      return null;
+    }
+
+    if (pricing === "paid" && (!price || !isPaidAccessUrl(accessUrl))) {
+      return null;
+    }
+
+    if (!PUBLISHING_LICENSE_LABELS[license]) {
+      return null;
+    }
+
+    if (license === "other" && !licenseOther) {
+      return null;
+    }
+
+    if (!Array.isArray(app.access) || !app.access.length || app.access.length > 2) {
+      return null;
+    }
+
+    var seenAccess = {};
+
+    for (var i = 0; i < app.access.length; i += 1) {
+      var accessKey = cleanText(app.access[i], 20, true);
+
+      if (!accessKey || !PUBLISHING_ACCESS_LABELS[accessKey] || seenAccess[accessKey]) {
+        return null;
+      }
+
+      seenAccess[accessKey] = true;
+    }
+
+    var access = [];
+
+    if (seenAccess.online) {
+      access.push("online");
+    }
+
+    if (seenAccess.pdf) {
+      access.push("pdf");
+    }
+
+    if (!access.length) {
+      return null;
+    }
+
+    var confirmations = data.confirmations;
+
+    if (!confirmations || typeof confirmations !== "object" || Array.isArray(confirmations)) {
+      return null;
+    }
+
+    for (var c = 0; c < PUBLISHING_CONFIRM_LABELS.length; c += 1) {
+      if (confirmations[PUBLISHING_CONFIRM_LABELS[c][0]] !== true) {
+        return null;
+      }
+    }
+
+    return {
+      kind: "publishing",
+      created: created,
+      name: name,
+      discord: discord,
+      discordId: discordId,
+      role: role,
+      bookTitle: bookTitle,
+      subtitle: subtitle,
+      authorName: authorName,
+      rightsHolder: rightsHolder,
+      genre: genre,
+      language: language,
+      published: published,
+      description: description,
+      longDescription: longDescription,
+      evidence: evidence,
+      pricing: pricing,
+      price: pricing === "paid" ? price : "",
+      access: access,
+      accessUrl: pricing === "paid" ? accessUrl : "",
+      accessNote: pricing === "paid" ? accessNote : "",
+      license: license,
+      licenseOther: license === "other" ? licenseOther : "",
+      notes: notes
+    };
+  }
+
   function canReview() {
     var account = signedInAccount();
 
@@ -3400,19 +3681,7 @@
     ui.reviewDecisionMsg.textContent = "";
     ui.reviewReason.value = "";
     setMessage(ui.reviewBadgeMsg, "");
-    ui.reviewBadge.setAttribute("href", BADGE_SOURCES.creator);
-    ui.reviewBadgeImage.setAttribute("href", BADGE_SOURCES.creator);
-    ui.reviewBadge.download = BADGE_PREFIXES.creator + ".png";
-    ui.reviewBadgeImage.download = BADGE_PREFIXES.creator + ".png";
-    setReviewBadgeText("creator");
-    ui.reviewBadge.hidden = false;
-    ui.reviewBadgeImage.hidden = false;
-    ui.reviewBadgePreview.hidden = false;
-
-    if (ui.reviewBadgeMissing) {
-      ui.reviewBadgeMissing.hidden = true;
-    }
-
+    setReviewBadge("creator");
     setReviewState("In review", true);
 
     for (var i = 0; i < ui.reviewChecks.length; i += 1) {
@@ -3424,6 +3693,37 @@
   }
 
   function setReviewBadge(kind) {
+    var isPublishing = kind === "publishing";
+
+    if (ui.reviewVerificationBlock) {
+      ui.reviewVerificationBlock.hidden = isPublishing;
+    }
+
+    if (ui.reviewBadgeBlock) {
+      ui.reviewBadgeBlock.hidden = isPublishing;
+    }
+
+    if (isPublishing) {
+      if (ui.reviewBadge) {
+        ui.reviewBadge.hidden = true;
+      }
+
+      if (ui.reviewBadgeImage) {
+        ui.reviewBadgeImage.hidden = true;
+      }
+
+      if (ui.reviewBadgePreview) {
+        ui.reviewBadgePreview.hidden = true;
+      }
+
+      if (ui.reviewBadgeMissing) {
+        ui.reviewBadgeMissing.hidden = true;
+        ui.reviewBadgeMissing.textContent = "";
+      }
+
+      return;
+    }
+
     var key = badgeKey(kind);
     var src = BADGE_SOURCES[key];
     var name = BADGE_PREFIXES[key] + ".png";
@@ -3481,6 +3781,41 @@
     ui.reviewBadgePreview.src = src;
   }
 
+  function setReviewRowHidden(node, hidden) {
+    if (node) {
+      node.hidden = hidden;
+    }
+  }
+
+  function appendReviewLink(container, url) {
+    if (!container) {
+      return;
+    }
+
+    container.textContent = "";
+
+    if (!url) {
+      container.textContent = "Not supplied";
+      return;
+    }
+
+    var link = document.createElement("a");
+
+    link.href = url;
+
+    if (/^https:/i.test(url)) {
+      link.target = "_blank";
+      link.rel = "noopener";
+    }
+
+    link.textContent = url;
+    container.appendChild(link);
+  }
+
+  function reviewConfirmLabels(app) {
+    return app && app.kind === "publishing" ? PUBLISHING_CONFIRM_LABELS : CONFIRM_LABELS;
+  }
+
   function renderReview(app) {
     review = app;
 
@@ -3498,90 +3833,9 @@
       ui.reviewChecks[i].disabled = false;
     }
 
+    var isPublishing = app.kind === "publishing";
+
     ui.reviewName.textContent = app.name;
-
-    var reviewUrl = app.kind === "community" ? app.communityUrl : app.kind === "bot" ? app.botUrl : app.projectUrl;
-
-    ui.reviewPurpose.textContent = "";
-    ui.reviewPurposeWrap.hidden = true;
-
-    if (app.kind === "community") {
-      ui.reviewSub.textContent =
-        app.communityName + " \u00b7 " + COMMUNITY_PLATFORM_LABELS[app.platform];
-      ui.reviewProject.textContent = app.communityName;
-      ui.reviewDtProject.textContent = "Community";
-      ui.reviewDtUrl.textContent = "Community URL";
-      ui.reviewDtPlatforms.textContent = "Platform";
-      ui.reviewRole.textContent = COMMUNITY_ROLE_LABELS[app.role];
-      ui.reviewPlatforms.textContent = COMMUNITY_PLATFORM_LABELS[app.platform];
-      ui.reviewMember.textContent = app.memberCount || "Not supplied";
-      ui.reviewMemberWrap.hidden = false;
-      ui.reviewCreator.textContent = "";
-      ui.reviewCreatorWrap.hidden = true;
-    } else if (app.kind === "project") {
-      ui.reviewSub.textContent =
-        app.projectName + " \u00b7 " + ROLE_LABELS[app.role];
-      ui.reviewProject.textContent = app.projectName;
-      ui.reviewDtProject.textContent = "Project";
-      ui.reviewDtUrl.textContent = "Project URL";
-      ui.reviewDtPlatforms.textContent = "Platforms";
-      ui.reviewRole.textContent = ROLE_LABELS[app.role];
-      ui.reviewPlatforms.textContent = app.platforms
-        .map(function (key) {
-          return PLATFORM_LABELS[key];
-        })
-        .join(", ");
-      ui.reviewMember.textContent = "";
-      ui.reviewMemberWrap.hidden = true;
-      ui.reviewCreator.textContent = app.creatorId || "Not supplied";
-      ui.reviewCreatorWrap.hidden = !app.creatorId;
-    } else if (app.kind === "bot") {
-      ui.reviewSub.textContent =
-        app.botName +
-        " \u00b7 " +
-        BOT_ROLE_LABELS[app.role] +
-        " \u00b7 " +
-        BOT_PLATFORM_LABELS[app.platform];
-      ui.reviewProject.textContent = app.botName;
-      ui.reviewDtProject.textContent = "Bot";
-      ui.reviewDtUrl.textContent = "Bot URL";
-      ui.reviewDtPlatforms.textContent = "Platform";
-      ui.reviewRole.textContent = BOT_ROLE_LABELS[app.role];
-      ui.reviewPlatforms.textContent = BOT_PLATFORM_LABELS[app.platform];
-      ui.reviewPurpose.textContent = app.purpose;
-      ui.reviewPurposeWrap.hidden = false;
-      ui.reviewMember.textContent = "";
-      ui.reviewMemberWrap.hidden = true;
-      ui.reviewCreator.textContent = "";
-      ui.reviewCreatorWrap.hidden = true;
-    } else {
-      ui.reviewSub.textContent =
-        app.projectName + " \u00b7 " + ROLE_LABELS[app.role];
-      ui.reviewProject.textContent = app.projectName;
-      ui.reviewDtProject.textContent = "Project";
-      ui.reviewDtUrl.textContent = "Project URL";
-      ui.reviewDtPlatforms.textContent = "Platforms";
-      ui.reviewRole.textContent = ROLE_LABELS[app.role];
-      ui.reviewPlatforms.textContent = app.platforms
-        .map(function (key) {
-          return PLATFORM_LABELS[key];
-        })
-        .join(", ");
-      ui.reviewMember.textContent = "";
-      ui.reviewMemberWrap.hidden = true;
-      ui.reviewCreator.textContent = "";
-      ui.reviewCreatorWrap.hidden = true;
-    }
-
-    ui.reviewUrl.textContent = "";
-
-    var projectLink = document.createElement("a");
-
-    projectLink.href = reviewUrl;
-    projectLink.target = "_blank";
-    projectLink.rel = "noopener";
-    projectLink.textContent = reviewUrl;
-    ui.reviewUrl.appendChild(projectLink);
     ui.reviewDiscord.textContent = app.discord;
     ui.reviewDiscordId.textContent = app.discordId || "Not supplied";
     ui.reviewCreated.textContent = formatCreated(app.created);
@@ -3589,9 +3843,167 @@
     ui.reviewNotes.textContent = app.notes;
     ui.reviewNotesWrap.hidden = !app.notes;
 
+    if (ui.reviewEvidenceLabel) {
+      ui.reviewEvidenceLabel.textContent = isPublishing
+        ? "Ownership or authorization evidence"
+        : "Evidence";
+    }
+
+    setReviewRowHidden(ui.reviewRowProject, isPublishing);
+    setReviewRowHidden(ui.reviewRowUrl, isPublishing);
+    setReviewRowHidden(ui.reviewRowRole, isPublishing);
+    setReviewRowHidden(ui.reviewRowPlatforms, isPublishing);
+
+    ui.reviewUrl.textContent = "";
+    ui.reviewPurpose.textContent = "";
+    ui.reviewPurposeWrap.hidden = true;
+    ui.reviewCreator.textContent = "";
+    ui.reviewCreatorWrap.hidden = true;
+    ui.reviewMember.textContent = "";
+    ui.reviewMemberWrap.hidden = true;
+
+    [
+      ui.reviewPubTitleWrap,
+      ui.reviewPubSubtitleWrap,
+      ui.reviewPubAuthorWrap,
+      ui.reviewPubRightsWrap,
+      ui.reviewPubGenreWrap,
+      ui.reviewPubLanguageWrap,
+      ui.reviewPubPublishedWrap,
+      ui.reviewPubPricingWrap,
+      ui.reviewPubPriceWrap,
+      ui.reviewPubAccessWrap,
+      ui.reviewPubAccessUrlWrap,
+      ui.reviewPubAccessNoteWrap,
+      ui.reviewPubLicenseWrap,
+      ui.reviewPubLongWrap
+    ].forEach(function (node) {
+      if (node) {
+        node.hidden = true;
+      }
+    });
+
+    if (isPublishing) {
+      ui.reviewSub.textContent =
+        app.bookTitle +
+        " \u00b7 " +
+        (PUBLISHING_ROLE_LABELS[app.role] || app.role);
+
+      ui.reviewPubTitle.textContent = app.bookTitle;
+      ui.reviewPubSubtitle.textContent = app.subtitle;
+      ui.reviewPubAuthor.textContent = app.authorName;
+      ui.reviewPubRights.textContent = app.rightsHolder;
+      ui.reviewPubGenre.textContent = app.genre;
+      ui.reviewPubLanguage.textContent = app.language;
+      ui.reviewPubPublished.textContent = formatDate(app.published);
+      ui.reviewPubPricing.textContent = app.pricing === "free" ? "Free" : "Paid";
+      ui.reviewPubPrice.textContent = app.price;
+      ui.reviewPubAccess.textContent = app.access
+        .map(function (key) {
+          return PUBLISHING_ACCESS_LABELS[key];
+        })
+        .filter(function (label) {
+          return Boolean(label);
+        })
+        .join(", ");
+      appendReviewLink(ui.reviewPubAccessUrl, app.accessUrl);
+      ui.reviewPubAccessNote.textContent = app.accessNote;
+      ui.reviewPubLicense.textContent =
+        app.license === "other"
+          ? app.licenseOther + " (other)"
+          : PUBLISHING_LICENSE_LABELS[app.license] || app.license;
+      ui.reviewPubLong.textContent = app.longDescription;
+
+      setReviewRowHidden(ui.reviewPubTitleWrap, false);
+      setReviewRowHidden(ui.reviewPubSubtitleWrap, !app.subtitle);
+      setReviewRowHidden(ui.reviewPubAuthorWrap, false);
+      setReviewRowHidden(ui.reviewPubRightsWrap, false);
+      setReviewRowHidden(ui.reviewPubGenreWrap, false);
+      setReviewRowHidden(ui.reviewPubLanguageWrap, false);
+      setReviewRowHidden(ui.reviewPubPublishedWrap, false);
+      setReviewRowHidden(ui.reviewPubPricingWrap, false);
+      setReviewRowHidden(ui.reviewPubPriceWrap, !(app.pricing === "paid" && app.price));
+      setReviewRowHidden(ui.reviewPubAccessWrap, false);
+      setReviewRowHidden(ui.reviewPubAccessUrlWrap, !app.accessUrl);
+      setReviewRowHidden(ui.reviewPubAccessNoteWrap, !app.accessNote);
+      setReviewRowHidden(ui.reviewPubLicenseWrap, false);
+      setReviewRowHidden(ui.reviewPubLongWrap, !app.longDescription);
+    } else {
+      var reviewUrl =
+        app.kind === "community"
+          ? app.communityUrl
+          : app.kind === "bot"
+            ? app.botUrl
+            : app.projectUrl;
+
+      if (app.kind === "community") {
+        ui.reviewSub.textContent =
+          app.communityName + " \u00b7 " + COMMUNITY_PLATFORM_LABELS[app.platform];
+        ui.reviewProject.textContent = app.communityName;
+        ui.reviewDtProject.textContent = "Community";
+        ui.reviewDtUrl.textContent = "Community URL";
+        ui.reviewDtPlatforms.textContent = "Platform";
+        ui.reviewRole.textContent = COMMUNITY_ROLE_LABELS[app.role];
+        ui.reviewPlatforms.textContent = COMMUNITY_PLATFORM_LABELS[app.platform];
+        ui.reviewMember.textContent = app.memberCount || "Not supplied";
+        ui.reviewMemberWrap.hidden = false;
+      } else if (app.kind === "project") {
+        ui.reviewSub.textContent =
+          app.projectName + " \u00b7 " + ROLE_LABELS[app.role];
+        ui.reviewProject.textContent = app.projectName;
+        ui.reviewDtProject.textContent = "Project";
+        ui.reviewDtUrl.textContent = "Project URL";
+        ui.reviewDtPlatforms.textContent = "Platforms";
+        ui.reviewRole.textContent = ROLE_LABELS[app.role];
+        ui.reviewPlatforms.textContent = app.platforms
+          .map(function (key) {
+            return PLATFORM_LABELS[key];
+          })
+          .join(", ");
+        ui.reviewCreator.textContent = app.creatorId || "Not supplied";
+        ui.reviewCreatorWrap.hidden = !app.creatorId;
+      } else if (app.kind === "bot") {
+        ui.reviewSub.textContent =
+          app.botName +
+          " \u00b7 " +
+          BOT_ROLE_LABELS[app.role] +
+          " \u00b7 " +
+          BOT_PLATFORM_LABELS[app.platform];
+        ui.reviewProject.textContent = app.botName;
+        ui.reviewDtProject.textContent = "Bot";
+        ui.reviewDtUrl.textContent = "Bot URL";
+        ui.reviewDtPlatforms.textContent = "Platform";
+        ui.reviewRole.textContent = BOT_ROLE_LABELS[app.role];
+        ui.reviewPlatforms.textContent = BOT_PLATFORM_LABELS[app.platform];
+        ui.reviewPurpose.textContent = app.purpose;
+        ui.reviewPurposeWrap.hidden = false;
+      } else {
+        ui.reviewSub.textContent =
+          app.projectName + " \u00b7 " + ROLE_LABELS[app.role];
+        ui.reviewProject.textContent = app.projectName;
+        ui.reviewDtProject.textContent = "Project";
+        ui.reviewDtUrl.textContent = "Project URL";
+        ui.reviewDtPlatforms.textContent = "Platforms";
+        ui.reviewRole.textContent = ROLE_LABELS[app.role];
+        ui.reviewPlatforms.textContent = app.platforms
+          .map(function (key) {
+            return PLATFORM_LABELS[key];
+          })
+          .join(", ");
+      }
+
+      var projectLink = document.createElement("a");
+
+      projectLink.href = reviewUrl;
+      projectLink.target = "_blank";
+      projectLink.rel = "noopener";
+      projectLink.textContent = reviewUrl;
+      ui.reviewUrl.appendChild(projectLink);
+    }
+
     ui.reviewConfirm.textContent = "";
 
-    CONFIRM_LABELS.forEach(function (pair) {
+    reviewConfirmLabels(app).forEach(function (pair) {
       var item = document.createElement("li");
       var mark = document.createElement("span");
       var text = document.createElement("span");
@@ -3640,7 +4052,13 @@
     }
 
     var subject =
-      app.kind === "community" ? app.communityName : app.kind === "bot" ? app.botName : app.projectName;
+      app.kind === "community"
+        ? app.communityName
+        : app.kind === "bot"
+          ? app.botName
+          : app.kind === "publishing"
+            ? app.bookTitle
+            : app.projectName;
 
     setMessage(ui.reviewMsg, "Loaded " + subject + " from " + source + ".", true);
     renderReview(app);
@@ -3711,6 +4129,60 @@
   }
 
   function buildAcceptMessage(app, id) {
+    if (app.kind === "publishing") {
+      var publishingLines = [
+        "Hi " + app.name + ",",
+        "",
+        'Your RedFCU Publishing application for "' + app.bookTitle + '" has been accepted for listing in the RedFCU Publishing directory.',
+        "",
+        "Book title: " + app.bookTitle
+      ];
+
+      if (app.subtitle) {
+        publishingLines.push("Subtitle: " + app.subtitle);
+      }
+
+      publishingLines.push(
+        "Author name: " + app.authorName,
+        "Rights holder: " + app.rightsHolder,
+        "Genre: " + app.genre,
+        "Language: " + app.language,
+        "Publication date: " + formatDate(app.published),
+        "Pricing: " + (app.pricing === "free" ? "Free" : "Paid - " + app.price),
+        "Access method: " +
+          app.access
+            .map(function (key) {
+              return PUBLISHING_ACCESS_LABELS[key];
+            })
+            .join(" and "),
+        "License: " +
+          (app.license === "other"
+            ? app.licenseOther
+            : PUBLISHING_LICENSE_LABELS[app.license] || app.license)
+      );
+
+      if (app.pricing === "paid") {
+        publishingLines.push("Author purchase or access link: " + app.accessUrl);
+
+        if (app.accessNote) {
+          publishingLines.push("Paid access note: " + app.accessNote);
+        }
+      }
+
+      publishingLines.push(
+        "",
+        "RedFCU staff add listings manually, so the book may take a little time to appear in the public directory. Staff will contact you if a detail needs correcting before it is published.",
+        "",
+        "You keep ownership and copyright of your book. The license above applies only to this book as you selected it; the RedFCU Free Use License (RFCUFUL) is not applied unless you chose it. For paid titles, RedFCU does not process payments or host paid files or restricted reader text, and you handle purchase and access outside RedFCU.",
+        "",
+        "Tell RedFCU promptly if any listing detail changes, if you change the license, or if you want the listing removed. RedFCU may correct or remove a listing that does not follow the publishing guidelines.",
+        "",
+        "This acceptance is not a legal determination of ownership or a legal certification."
+      );
+
+      return publishingLines.join("\n");
+    }
+
     if (app.kind === "community") {
       return [
         "Hi " + app.name + ",",
@@ -3819,31 +4291,46 @@
     var isCommunity = app.kind === "community";
     var isProject = app.kind === "project";
     var isBot = app.kind === "bot";
-    var program = isCommunity
-      ? "RedFCU Verified Community"
-      : isProject
-        ? "RedFCU Verified Project"
-        : isBot
-          ? "RedFCU Verified Bot"
-          : "RedFCU Verified Creator";
-    var subject = isCommunity ? app.communityName : isBot ? app.botName : app.projectName;
-    var outcome = isCommunity
-      ? "RedFCU is unable to verify this community at this time."
-      : isBot
-        ? "RedFCU is unable to verify this bot at this time."
-        : "RedFCU is unable to verify this project at this time.";
-    var closing = isCommunity
-      ? "This decision is not a finding that you do not run the community, and it is not a legal determination of ownership."
-      : isBot
-        ? "This decision is not a finding that you do not control the bot, and it is not a legal determination of ownership."
+    var isPublishing = app.kind === "publishing";
+    var program = isPublishing
+      ? "RedFCU Publishing"
+      : isCommunity
+        ? "RedFCU Verified Community"
         : isProject
-          ? "This decision is not a finding that the project is not authentic, and it is not a legal certification or determination of ownership."
-          : "This decision is not a finding that you do not own the project, and it is not a legal determination of ownership.";
+          ? "RedFCU Verified Project"
+          : isBot
+            ? "RedFCU Verified Bot"
+            : "RedFCU Verified Creator";
+    var subject = isPublishing
+      ? app.bookTitle
+      : isCommunity
+        ? app.communityName
+        : isBot
+          ? app.botName
+          : app.projectName;
+    var outcome = isPublishing
+      ? "RedFCU is unable to accept this book for the Publishing directory at this time."
+      : isCommunity
+        ? "RedFCU is unable to verify this community at this time."
+        : isBot
+          ? "RedFCU is unable to verify this bot at this time."
+          : "RedFCU is unable to verify this project at this time.";
+    var closing = isPublishing
+      ? "This decision is not a finding about ownership of the book, and it is not a legal determination. You keep your rights in the work."
+      : isCommunity
+        ? "This decision is not a finding that you do not run the community, and it is not a legal determination of ownership."
+        : isBot
+          ? "This decision is not a finding that you do not control the bot, and it is not a legal determination of ownership."
+          : isProject
+            ? "This decision is not a finding that the project is not authentic, and it is not a legal certification or determination of ownership."
+            : "This decision is not a finding that you do not own the project, and it is not a legal determination of ownership.";
 
     var lines = [
       "Hi " + app.name + ",",
       "",
-      "Thank you for applying for " + program + ' for "' + subject + '".',
+      isPublishing
+        ? "Thank you for applying to " + program + ' for "' + subject + '".'
+        : "Thank you for applying for " + program + ' for "' + subject + '".',
       "",
       "After reviewing the application, " + outcome
     ];
@@ -3881,7 +4368,8 @@
       return;
     }
 
-    var id = makeVerificationID(review.kind);
+    var isPublishing = review.kind === "publishing";
+    var id = isPublishing ? "" : makeVerificationID(review.kind);
     var badgePrefix = BADGE_PREFIXES[review.kind] || BADGE_PREFIXES.creator;
 
     ui.reviewID.textContent = id;
@@ -3892,24 +4380,32 @@
     setReviewState("Accepted", true);
     setMessage(
       ui.reviewDecisionMsg,
-      badgeAvailable(review.kind)
-        ? "Accepted. Send the message and the badge to the applicant yourself. Nothing is sent automatically."
-        : "Accepted. Send the message and the owner-supplied badge yourself once the artwork is added. Nothing is sent automatically.",
+      isPublishing
+        ? "Accepted. Send the message to the applicant yourself. Nothing is sent automatically. Publishing listings do not receive a verification ID or badge."
+        : badgeAvailable(review.kind)
+          ? "Accepted. Send the message and the badge to the applicant yourself. Nothing is sent automatically."
+          : "Accepted. Send the message and the owner-supplied badge yourself once the artwork is added. Nothing is sent automatically.",
       true
     );
     lockDecision();
     setMessage(ui.reviewBadgeMsg, "");
     setReviewBadge(review.kind);
-    ui.reviewBadge.download = badgePrefix + "-" + id + ".png";
-    ui.reviewBadgeImage.download = badgePrefix + "-" + id + ".png";
+
+    if (!isPublishing) {
+      ui.reviewBadge.download = badgePrefix + "-" + id + ".png";
+      ui.reviewBadgeImage.download = badgePrefix + "-" + id + ".png";
+    }
+
     ui.reviewAccepted.focus();
   }
 
   function badgeFileName() {
+    if (!review || review.kind === "publishing") {
+      return "";
+    }
+
     var id = ui.reviewID ? ui.reviewID.textContent.trim() : "";
-    var prefix = review
-      ? BADGE_PREFIXES[review.kind] || BADGE_PREFIXES.creator
-      : BADGE_PREFIXES.creator;
+    var prefix = BADGE_PREFIXES[review.kind] || BADGE_PREFIXES.creator;
 
     return prefix + (id ? "-" + id : "") + ".png";
   }
@@ -3990,7 +4486,7 @@
   }
 
   function handleBadgeClick(event) {
-    if (!review) {
+    if (!review || review.kind === "publishing") {
       event.preventDefault();
       return;
     }
@@ -4033,7 +4529,9 @@
     setReviewState("Declined", false);
     setMessage(
       ui.reviewDecisionMsg,
-      "Declined. Message the applicant to tell them. No badge is issued and the review is closed.",
+      review.kind === "publishing"
+        ? "Declined. Message the applicant to tell them. No listing is added and the review is closed."
+        : "Declined. Message the applicant to tell them. No badge is issued and the review is closed.",
       true
     );
     lockDecision();
@@ -4154,6 +4652,40 @@
   /* ------------------------------------------------------------------ */
 
   var BLACKLIST_TYPES = { user: "User", company: "Company" };
+  var BLACKLIST_CUSTOM_VALUE = "__custom";
+
+  function hasBlacklistType(type) {
+    return Object.prototype.hasOwnProperty.call(BLACKLIST_TYPES, type);
+  }
+
+  function normaliseBlacklistType(value) {
+    var text = cleanListText(value).toLowerCase();
+
+    if (!text || text.length > 30 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(text)) {
+      return "";
+    }
+
+    return text;
+  }
+
+  function blacklistTypeLabel(type) {
+    var key = normaliseBlacklistType(type);
+
+    if (!key) {
+      return "Listing";
+    }
+
+    if (hasBlacklistType(key)) {
+      return BLACKLIST_TYPES[key];
+    }
+
+    return key
+      .split("-")
+      .map(function (part) {
+        return part.charAt(0).toUpperCase() + part.slice(1);
+      })
+      .join(" ");
+  }
 
   var BLACKLIST_STATUSES = {
     Blacklisted: "blacklisted",
@@ -4260,17 +4792,17 @@
   };
 
   var BLACKLIST_HELP =
-    "This file is the public list of users and companies with a blacklist status shown on blacklist.html. " +
-    "Each entry has type ('user' or 'company'), name (public username or company name), status ('Blacklisted', " +
-    "'Pending', or 'Blacklist Revoked'), reason, and date (YYYY-MM-DD). Blacklisted means the restriction is in effect. " +
-    "Pending means the listing is under staff review and the restriction remains in effect until changed. " +
-    "Blacklist Revoked means the listing is kept on the public page with revoked status and the restriction is lifted. " +
-    "A missing or unrecognised status defaults to Blacklisted for backward compatibility. A Blacklisted or Pending " +
-    "listing restricts the person or company from every program RedFCU operates and from RedFCU-owned Discord, Yapin, " +
-    "and other support servers only. Only public usernames and company names belong here, along with status and a short " +
-    "factual reason. Staff can choose a preset reason in the panel and edit it before adding an entry. Never add legal " +
-    "names, addresses, phone numbers, IP addresses, identification numbers, or other private information. The staff " +
-    "panel (Left Alt + F2) writes a copy of this file for you.";
+    "This file is the public list of users, companies, and other listing types with a blacklist status shown on blacklist.html. " +
+    "Each entry has type ('user', 'company', or a custom lowercase slug such as 'community-group'), name (public name), " +
+    "status ('Blacklisted', 'Pending', or 'Blacklist Revoked'), reason, and date (YYYY-MM-DD). Blacklisted means the " +
+    "restriction is in effect. Pending means the listing is under staff review and the restriction remains in effect until " +
+    "changed. Blacklist Revoked means the listing is kept on the public page with revoked status and the restriction is " +
+    "lifted. A missing or unrecognised status defaults to Blacklisted for backward compatibility. A Blacklisted or Pending " +
+    "listing restricts the listed entity from every program RedFCU operates and from RedFCU-owned Discord, Yapin, and other " +
+    "support servers only. Only public names belong here, along with type, status, and a short factual reason. Staff can " +
+    "choose a preset reason in the panel and edit it before adding or saving an entry, and can edit existing entries in " +
+    "place. Never add legal names, addresses, phone numbers, IP addresses, identification numbers, or other private " +
+    "information. The staff panel (Left Alt + F2) writes a copy of this file for you.";
 
   function cleanListText(value) {
     return String(value == null ? "" : value)
@@ -4293,13 +4825,13 @@
         continue;
       }
 
-      var type = String(item.type || "").trim().toLowerCase();
+      var type = normaliseBlacklistType(item.type);
       var name = cleanListText(item.name).replace(/\s+/g, " ");
       var reason = cleanListText(item.reason);
       var date = String(item.date || "").trim();
       var status = normaliseBlacklistStatus(item.status);
 
-      if (!BLACKLIST_TYPES[type] || !name || !reason || !isRealDate(date)) {
+      if (!type || !name || !reason || !isRealDate(date)) {
         continue;
       }
 
@@ -4410,32 +4942,166 @@
     return false;
   }
 
+  function listHasSignature(list, entry) {
+    var signature = blacklistSignature(entry);
+
+    for (var i = 0; i < list.length; i += 1) {
+      if (blacklistSignature(list[i]) === signature) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   function blacklistChangeCounts() {
     var added = 0;
     var removed = 0;
+    var edited = 0;
+    var workingRemaining = [];
+    var publishedRemaining = [];
+    var publishedUsed = [];
 
     for (var i = 0; i < blacklistEntries.length; i += 1) {
-      if (!publishedHasSignature(blacklistEntries[i])) {
-        added += 1;
+      if (!listHasSignature(publishedBlacklist, blacklistEntries[i])) {
+        workingRemaining.push(blacklistEntries[i]);
       }
     }
 
     for (var j = 0; j < publishedBlacklist.length; j += 1) {
-      if (!workingHasSignature(publishedBlacklist[j])) {
+      if (!listHasSignature(blacklistEntries, publishedBlacklist[j])) {
+        publishedRemaining.push(publishedBlacklist[j]);
+        publishedUsed.push(false);
+      }
+    }
+
+    function pairPublished(entry, matcher) {
+      for (var p = 0; p < publishedRemaining.length; p += 1) {
+        if (!publishedUsed[p] && matcher(publishedRemaining[p])) {
+          publishedUsed[p] = true;
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    for (var w = 0; w < workingRemaining.length; w += 1) {
+      var entry = workingRemaining[w];
+      var origin = originForEntry(entry);
+      var paired = false;
+
+      if (origin) {
+        paired = pairPublished(entry, function (published) {
+          return (
+            blacklistSignature(published) === blacklistSignature(origin) ||
+            blacklistKey(published) === blacklistKey(origin)
+          );
+        });
+      }
+
+      if (!paired) {
+        paired = pairPublished(entry, function (published) {
+          return blacklistKey(published) === blacklistKey(entry);
+        });
+      }
+
+      if (paired) {
+        edited += 1;
+      } else {
+        added += 1;
+      }
+    }
+
+    for (var r = 0; r < publishedRemaining.length; r += 1) {
+      if (!publishedUsed[r]) {
         removed += 1;
       }
     }
 
     return {
       added: added,
+      edited: edited,
       removed: removed,
-      total: added + removed,
-      changed: added + removed > 0
+      total: added + edited + removed,
+      changed: added + edited + removed > 0
     };
   }
 
   function blacklistPresets(type) {
     return BLACKLIST_PRESETS[type === "company" ? "company" : "user"];
+  }
+
+  function renderBlacklistTypeOptions(selected) {
+    if (!ui.blacklistType) {
+      return;
+    }
+
+    var current = selected === undefined ? ui.blacklistType.value : selected;
+    var customTypes = {};
+    var lists = [publishedBlacklist, blacklistEntries];
+
+    for (var l = 0; l < lists.length; l += 1) {
+      for (var i = 0; i < lists[l].length; i += 1) {
+        var type = normaliseBlacklistType(lists[l][i].type);
+
+        if (type && !hasBlacklistType(type)) {
+          customTypes[type] = true;
+        }
+      }
+    }
+
+    var extras = Object.keys(customTypes).sort();
+
+    if (
+      current &&
+      current !== BLACKLIST_CUSTOM_VALUE &&
+      !hasBlacklistType(current) &&
+      extras.indexOf(current) === -1
+    ) {
+      extras.push(current);
+      extras.sort();
+    }
+
+    ui.blacklistType.textContent = "";
+
+    var userOption = document.createElement("option");
+    userOption.value = "user";
+    userOption.textContent = "User";
+    ui.blacklistType.appendChild(userOption);
+
+    var companyOption = document.createElement("option");
+    companyOption.value = "company";
+    companyOption.textContent = "Company";
+    ui.blacklistType.appendChild(companyOption);
+
+    extras.forEach(function (extra) {
+      var option = document.createElement("option");
+      option.value = extra;
+      option.textContent = blacklistTypeLabel(extra);
+      ui.blacklistType.appendChild(option);
+    });
+
+    var customOption = document.createElement("option");
+    customOption.value = BLACKLIST_CUSTOM_VALUE;
+    customOption.textContent = "Custom type...";
+    ui.blacklistType.appendChild(customOption);
+
+    if (current === BLACKLIST_CUSTOM_VALUE) {
+      ui.blacklistType.value = BLACKLIST_CUSTOM_VALUE;
+    } else if (current && (hasBlacklistType(current) || extras.indexOf(current) !== -1)) {
+      ui.blacklistType.value = current;
+    } else {
+      ui.blacklistType.value = "user";
+    }
+  }
+
+  function syncBlacklistCustomField() {
+    var custom = Boolean(ui.blacklistType && ui.blacklistType.value === BLACKLIST_CUSTOM_VALUE);
+
+    if (ui.blacklistCustomWrap) {
+      ui.blacklistCustomWrap.hidden = !custom;
+    }
   }
 
   function updateBlacklistCounters() {
@@ -4453,15 +5119,114 @@
       return;
     }
 
-    var company = ui.blacklistType.value === "company";
+    var value = ui.blacklistType.value;
+    var company = value === "company";
+    var user = value === "user";
 
     if (ui.blacklistNameLabel) {
-      ui.blacklistNameLabel.textContent = company ? "Company name" : "Public username";
+      ui.blacklistNameLabel.textContent = company
+        ? "Company name"
+        : user
+          ? "Public username"
+          : "Public name";
     }
 
     if (ui.blacklistName) {
-      ui.blacklistName.placeholder = company ? "public company name" : "public username";
+      ui.blacklistName.placeholder = company
+        ? "public company name"
+        : user
+          ? "public username"
+          : "public name";
     }
+  }
+
+  function resetBlacklistForm() {
+    blacklistEditing = null;
+
+    if (!ui.blacklistName) {
+      return;
+    }
+
+    ui.blacklistName.value = "";
+    ui.blacklistReason.value = "";
+    if (ui.blacklistPreset) {
+      ui.blacklistPreset.value = "";
+    }
+    if (ui.blacklistEntryStatus) {
+      ui.blacklistEntryStatus.value = "Blacklisted";
+    }
+    if (ui.blacklistDate) {
+      ui.blacklistDate.value = todayISO();
+    }
+    if (ui.blacklistCustomType) {
+      ui.blacklistCustomType.value = "";
+    }
+
+    renderBlacklistTypeOptions("user");
+    syncBlacklistCustomField();
+    updateBlacklistFieldLabels();
+    renderBlacklistPresets("user");
+    updateBlacklistCounters();
+
+    if (ui.blacklistAdd) {
+      ui.blacklistAdd.textContent = "Add to list";
+    }
+    if (ui.blacklistCancel) {
+      ui.blacklistCancel.hidden = true;
+    }
+  }
+
+  function recordBlacklistEditOrigin(entry, original) {
+    for (var i = 0; i < blacklistEditedOrigins.length; i += 1) {
+      if (blacklistEditedOrigins[i].entry === entry) {
+        return;
+      }
+    }
+
+    blacklistEditedOrigins.push({
+      entry: entry,
+      original: cloneBlacklist([original])[0]
+    });
+  }
+
+  function originForEntry(entry) {
+    for (var i = 0; i < blacklistEditedOrigins.length; i += 1) {
+      if (blacklistEditedOrigins[i].entry === entry) {
+        return blacklistEditedOrigins[i].original;
+      }
+    }
+
+    return null;
+  }
+
+  function removeOriginForEntry(entry) {
+    blacklistEditedOrigins = blacklistEditedOrigins.filter(function (item) {
+      return item.entry !== entry;
+    });
+  }
+
+  function clearBlacklistOrigins() {
+    blacklistEditedOrigins = [];
+  }
+
+  function publishedOriginalFor(entry) {
+    var origin = originForEntry(entry);
+
+    if (origin) {
+      for (var i = 0; i < publishedBlacklist.length; i += 1) {
+        if (blacklistSignature(publishedBlacklist[i]) === blacklistSignature(origin)) {
+          return publishedBlacklist[i];
+        }
+      }
+
+      for (var j = 0; j < publishedBlacklist.length; j += 1) {
+        if (blacklistKey(publishedBlacklist[j]) === blacklistKey(origin)) {
+          return publishedBlacklist[j];
+        }
+      }
+    }
+
+    return publishedEntryFor(entry);
   }
 
   function renderBlacklistPresets(type) {
@@ -4546,7 +5311,7 @@
 
     if (ui.blacklistEmpty) {
       ui.blacklistEmpty.textContent =
-        "No entries in the working list yet. Add a user or company above.";
+        "No entries in the working list yet. Add a user, company, or custom listing above.";
     }
 
     if (!counts.changed) {
@@ -4562,6 +5327,8 @@
       " (" +
       counts.added +
       " added, " +
+      counts.edited +
+      " edited, " +
       counts.removed +
       " removed). Download blacklist.json to publish.";
     status.classList.add("is-dirty");
@@ -4622,7 +5389,26 @@
       }
     });
 
+    if (ui.blacklistCustomType) {
+      ui.blacklistCustomType.disabled =
+        !enabled || !ui.blacklistType || ui.blacklistType.value !== BLACKLIST_CUSTOM_VALUE;
+    }
+
+    if (ui.blacklistList) {
+      var listButtons = ui.blacklistList.querySelectorAll(
+        "[data-blacklist-edit], [data-blacklist-remove]"
+      );
+
+      for (var b = 0; b < listButtons.length; b += 1) {
+        listButtons[b].disabled = !enabled;
+      }
+    }
+
     ui.blacklistAdd.disabled = !enabled;
+    if (ui.blacklistCancel) {
+      ui.blacklistCancel.disabled = !enabled;
+      ui.blacklistCancel.hidden = blacklistEditing === null;
+    }
     ui.blacklistDownload.disabled = !enabled;
     ui.blacklistCopy.disabled = !enabled;
     ui.blacklistReset.disabled = !enabled || !blacklistChangeCounts().changed;
@@ -4633,6 +5419,8 @@
     if (!ui.blacklistList) {
       return;
     }
+
+    renderBlacklistTypeOptions();
 
     var sorted = sortBlacklist(blacklistEntries);
 
@@ -4646,6 +5434,10 @@
       var item = document.createElement("li");
       item.className = "staff-blacklist-item";
 
+      if (blacklistEditing !== null && blacklistEntries[blacklistEditing] === entry) {
+        item.classList.add("is-editing");
+      }
+
       var info = document.createElement("div");
       info.className = "staff-blacklist-info";
 
@@ -4653,8 +5445,12 @@
       head.className = "staff-blacklist-head";
 
       var tag = document.createElement("span");
-      tag.className = "staff-blacklist-tag staff-blacklist-tag-" + entry.type;
-      tag.textContent = BLACKLIST_TYPES[entry.type];
+      tag.className =
+        "staff-blacklist-tag " +
+        (hasBlacklistType(entry.type)
+          ? "staff-blacklist-tag-" + entry.type
+          : "staff-blacklist-tag-type");
+      tag.textContent = blacklistTypeLabel(entry.type);
 
       var statusTag = document.createElement("span");
       statusTag.className =
@@ -4669,7 +5465,7 @@
       head.appendChild(statusTag);
       head.appendChild(meta);
 
-      var published = publishedEntryFor(entry);
+      var published = publishedOriginalFor(entry);
 
       if (!published || blacklistSignature(published) !== blacklistSignature(entry)) {
         var flag = document.createElement("span");
@@ -4690,6 +5486,16 @@
       info.appendChild(name);
       info.appendChild(reason);
 
+      var actions = document.createElement("div");
+      actions.className = "staff-blacklist-actions";
+
+      var edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "staff-linkbtn";
+      edit.setAttribute("data-blacklist-edit", String(i));
+      edit.setAttribute("aria-label", "Edit " + entry.name);
+      edit.textContent = "Edit";
+
       var remove = document.createElement("button");
       remove.type = "button";
       remove.className = "staff-linkbtn";
@@ -4697,8 +5503,10 @@
       remove.setAttribute("aria-label", "Remove " + entry.name + " from the working list");
       remove.textContent = "Remove";
 
+      actions.appendChild(edit);
+      actions.appendChild(remove);
       item.appendChild(info);
-      item.appendChild(remove);
+      item.appendChild(actions);
       ui.blacklistList.appendChild(item);
     }
 
@@ -4745,6 +5553,8 @@
           : cloneBlacklist(publishedBlacklist);
         blacklistReady = true;
         blacklistLoadFailed = false;
+        clearBlacklistOrigins();
+        resetBlacklistForm();
         persistBlacklistDraft();
 
         var restored = Boolean(readJSON(STORAGE_BLACKLIST_DRAFT));
@@ -4779,6 +5589,8 @@
       return;
     }
 
+    renderBlacklistTypeOptions("user");
+    syncBlacklistCustomField();
     updateBlacklistFieldLabels();
     renderBlacklistPresets(ui.blacklistType.value);
     updateBlacklistCounters();
@@ -4814,6 +5626,7 @@
     blacklistReady = false;
     blacklistLoadFailed = false;
     blacklistLoadStarted = false;
+    clearBlacklistOrigins();
 
     if (!ui.blacklistList) {
       return;
@@ -4824,13 +5637,7 @@
     ui.blacklistCount.textContent = "0";
     ui.blacklistEmpty.hidden = false;
     ui.blacklistJSON.textContent = "";
-    ui.blacklistName.value = "";
-    ui.blacklistReason.value = "";
-    ui.blacklistPreset.value = "";
-    if (ui.blacklistEntryStatus) {
-      ui.blacklistEntryStatus.value = "Blacklisted";
-    }
-    updateBlacklistCounters();
+    resetBlacklistForm();
     setMessage(ui.blacklistMsg, "");
     syncBlacklistControls();
   }
@@ -4859,15 +5666,94 @@
     return true;
   }
 
+  function startBlacklistEdit(index) {
+    if (!requireBlacklist()) {
+      return;
+    }
+
+    var sorted = sortBlacklist(blacklistEntries);
+    var entry = sorted[index];
+
+    if (!entry) {
+      return;
+    }
+
+    var pos = blacklistEntries.indexOf(entry);
+
+    if (pos === -1) {
+      return;
+    }
+
+    blacklistEditing = pos;
+    renderBlacklistTypeOptions(normaliseBlacklistType(entry.type) || "user");
+    syncBlacklistCustomField();
+    ui.blacklistName.value = entry.name;
+    ui.blacklistReason.value = entry.reason;
+    if (ui.blacklistEntryStatus) {
+      ui.blacklistEntryStatus.value = normaliseBlacklistStatus(entry.status);
+    }
+    if (ui.blacklistDate) {
+      ui.blacklistDate.value = entry.date;
+    }
+    updateBlacklistFieldLabels();
+    renderBlacklistPresets(ui.blacklistType.value);
+    updateBlacklistCounters();
+    if (ui.blacklistAdd) {
+      ui.blacklistAdd.textContent = "Save changes";
+    }
+    if (ui.blacklistCancel) {
+      ui.blacklistCancel.hidden = false;
+    }
+    setMessage(
+      ui.blacklistMsg,
+      "Editing " + entry.name + ". Change the fields and choose Save changes.",
+      true
+    );
+    renderBlacklistList();
+    ui.blacklistName.focus();
+    ui.blacklistName.select();
+  }
+
+  function cancelBlacklistEdit() {
+    if (blacklistEditing === null) {
+      return;
+    }
+
+    resetBlacklistForm();
+    setMessage(ui.blacklistMsg, "Edit cancelled.", true);
+    renderBlacklistList();
+    ui.blacklistName.focus();
+  }
+
   function handleBlacklistAdd() {
     if (!requireBlacklist()) {
       return;
     }
 
-    var type = ui.blacklistType.value === "company" ? "company" : "user";
+    var rawType = ui.blacklistType.value;
+    var type =
+      rawType === BLACKLIST_CUSTOM_VALUE
+        ? normaliseBlacklistType(ui.blacklistCustomType ? ui.blacklistCustomType.value : "")
+        : normaliseBlacklistType(rawType);
     var date = String(ui.blacklistDate.value || "").trim();
     var name = cleanListText(ui.blacklistName.value).replace(/\s+/g, " ");
     var reason = cleanListText(ui.blacklistReason.value);
+
+    if (!type) {
+      if (rawType === BLACKLIST_CUSTOM_VALUE) {
+        setMessage(
+          ui.blacklistMsg,
+          "Enter a custom type using lowercase letters, numbers, and single hyphens, up to 30 characters."
+        );
+        if (ui.blacklistCustomType) {
+          ui.blacklistCustomType.focus();
+        }
+      } else {
+        setMessage(ui.blacklistMsg, "Choose a listing type.");
+        ui.blacklistType.focus();
+      }
+      return;
+    }
 
     if (!isRealDate(date)) {
       setMessage(ui.blacklistMsg, "Pick a valid date listed.");
@@ -4876,16 +5762,13 @@
     }
 
     if (!name) {
-      setMessage(ui.blacklistMsg, "Enter the public username or company name.");
+      setMessage(ui.blacklistMsg, "Enter the public name.");
       ui.blacklistName.focus();
       return;
     }
 
     if (name.length > 80) {
-      setMessage(
-        ui.blacklistMsg,
-        "Keep the public username or company name to 80 characters or fewer."
-      );
+      setMessage(ui.blacklistMsg, "Keep the public name to 80 characters or fewer.");
       ui.blacklistName.focus();
       return;
     }
@@ -4902,7 +5785,14 @@
       return;
     }
 
+    var editingEntry =
+      blacklistEditing !== null ? blacklistEntries[blacklistEditing] || null : null;
+
     for (var i = 0; i < blacklistEntries.length; i += 1) {
+      if (editingEntry && blacklistEntries[i] === editingEntry) {
+        continue;
+      }
+
       if (
         blacklistEntries[i].type === type &&
         blacklistEntries[i].name.toLowerCase() === name.toLowerCase()
@@ -4910,8 +5800,8 @@
         setMessage(
           ui.blacklistMsg,
           "That " +
-            (type === "company" ? "company" : "user") +
-            " is already on the working list. Remove the existing entry first to change it."
+            blacklistTypeLabel(type).toLowerCase() +
+            " is already on the working list. Edit the existing entry instead."
         );
         ui.blacklistName.focus();
         ui.blacklistName.select();
@@ -4923,6 +5813,26 @@
       ? normaliseBlacklistStatus(ui.blacklistEntryStatus.value)
       : "Blacklisted";
 
+    if (editingEntry) {
+      recordBlacklistEditOrigin(editingEntry, editingEntry);
+      editingEntry.type = type;
+      editingEntry.name = name;
+      editingEntry.status = status;
+      editingEntry.reason = reason;
+      editingEntry.date = date;
+      persistBlacklistDraft();
+      resetBlacklistForm();
+      setMessage(
+        ui.blacklistMsg,
+        "Saved changes to " + name + ". Download blacklist.json to publish it.",
+        true
+      );
+      setMessage(ui.appealReviewActionMsg, "");
+      renderBlacklistList();
+      ui.blacklistName.focus();
+      return;
+    }
+
     blacklistEntries.push({
       type: type,
       name: name,
@@ -4931,13 +5841,7 @@
       date: date
     });
     persistBlacklistDraft();
-    ui.blacklistName.value = "";
-    ui.blacklistReason.value = "";
-    ui.blacklistPreset.value = "";
-    if (ui.blacklistEntryStatus) {
-      ui.blacklistEntryStatus.value = "Blacklisted";
-    }
-    updateBlacklistCounters();
+    resetBlacklistForm();
     setMessage(
       ui.blacklistMsg,
       "Added " + name + " to the working list. Download blacklist.json to publish it.",
@@ -4967,6 +5871,16 @@
     }
 
     blacklistEntries.splice(pos, 1);
+    removeOriginForEntry(entry);
+
+    if (blacklistEditing !== null) {
+      if (blacklistEditing === pos) {
+        resetBlacklistForm();
+      } else if (blacklistEditing > pos) {
+        blacklistEditing -= 1;
+      }
+    }
+
     persistBlacklistDraft();
     setMessage(
       ui.blacklistMsg,
@@ -5041,6 +5955,8 @@
     }
 
     blacklistEntries = cloneBlacklist(publishedBlacklist);
+    clearBlacklistOrigins();
+    resetBlacklistForm();
     removeKey(STORAGE_BLACKLIST_DRAFT);
     setMessage(ui.appealReviewActionMsg, "");
     renderBlacklistList();
@@ -5074,6 +5990,8 @@
         blacklistEntries = cloneBlacklist(publishedBlacklist);
         blacklistReady = true;
         blacklistLoadFailed = false;
+        clearBlacklistOrigins();
+        resetBlacklistForm();
         removeKey(STORAGE_BLACKLIST_DRAFT);
 
         var skipped = parsed.entries.length - publishedBlacklist.length;
@@ -5137,7 +6055,7 @@
       return null;
     }
 
-    var listingType = cleanText(app.listingType, 20, true);
+    var listingType = normaliseBlacklistType(app.listingType);
     var listedName = cleanText(app.listedName, 80, true);
     var currentName = cleanText(app.currentName === undefined ? "" : app.currentName, 80, false);
     var replyEmail = cleanText(app.replyEmail === undefined ? "" : app.replyEmail, 254, false);
@@ -5145,7 +6063,6 @@
 
     if (
       !listingType ||
-      !BLACKLIST_TYPES[listingType] ||
       !listedName ||
       !reason ||
       reason.length < 20 ||
@@ -5257,7 +6174,7 @@
 
     if (ui.appealReviewMatchText) {
       ui.appealReviewMatchText.textContent = match
-        ? BLACKLIST_TYPES[match.type] +
+        ? blacklistTypeLabel(match.type) +
           " \"" +
           match.name +
           "\" - " +
@@ -5333,7 +6250,7 @@
     ui.appealReviewBody.hidden = false;
     setMessage(ui.appealReviewActionMsg, "");
 
-    var typeLabel = BLACKLIST_TYPES[appeal.listingType];
+    var typeLabel = blacklistTypeLabel(appeal.listingType);
 
     ui.appealReviewName.textContent = appeal.listedName;
     ui.appealReviewSub.textContent =
@@ -5618,7 +6535,9 @@
     ui.reviewCopyAccept.addEventListener("click", function () {
       copyResult(
         ui.reviewAcceptMessage.textContent,
-        "Accept message copied. Send it to the applicant with the badge.",
+        review && review.kind === "publishing"
+          ? "Accept message copied. Send it to the applicant."
+          : "Accept message copied. Send it to the applicant with the badge.",
         ui.reviewDecisionMsg
       );
     });
@@ -5651,9 +6570,17 @@
     ui.withdrawKind.addEventListener("change", clearWithdrawResult);
 
     ui.blacklistType.addEventListener("change", function () {
+      syncBlacklistCustomField();
       updateBlacklistFieldLabels();
       renderBlacklistPresets(ui.blacklistType.value);
+      syncBlacklistControls();
     });
+
+    if (ui.blacklistCustomType) {
+      ui.blacklistCustomType.addEventListener("input", function () {
+        updateBlacklistFieldLabels();
+      });
+    }
 
     if (ui.blacklistEntryStatus) {
       ui.blacklistEntryStatus.addEventListener("change", function () {
@@ -5665,6 +6592,9 @@
     ui.blacklistName.addEventListener("input", updateBlacklistCounters);
     ui.blacklistReason.addEventListener("input", updateBlacklistCounters);
     ui.blacklistAdd.addEventListener("click", handleBlacklistAdd);
+    if (ui.blacklistCancel) {
+      ui.blacklistCancel.addEventListener("click", cancelBlacklistEdit);
+    }
     ui.blacklistPick.addEventListener("click", function () {
       ui.blacklistFile.click();
     });
@@ -5673,6 +6603,13 @@
     ui.blacklistCopy.addEventListener("click", handleBlacklistCopy);
     ui.blacklistReset.addEventListener("click", handleBlacklistReset);
     ui.blacklistList.addEventListener("click", function (event) {
+      var editButton = event.target.closest("[data-blacklist-edit]");
+
+      if (editButton) {
+        startBlacklistEdit(parseInt(editButton.getAttribute("data-blacklist-edit"), 10));
+        return;
+      }
+
       var button = event.target.closest("[data-blacklist-remove]");
 
       if (!button) {

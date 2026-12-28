@@ -1,10 +1,10 @@
 /*
- * RedFCU website - Blacklisted users and companies page.
+ * RedFCU website - Blacklisted users, companies, and other listing types.
  *
  * Reads assets/data/blacklist.json and renders the public list with search,
- * type filters, and status filters. Entries are inserted with textContent
- * only, so names, statuses, and reasons are always treated as plain text.
- * Nothing is sent anywhere.
+ * dynamic type filters, and status filters. Entries are inserted with
+ * textContent only, so names, statuses, and reasons are always treated as
+ * plain text. Nothing is sent anywhere.
  */
 (function () {
   "use strict";
@@ -29,7 +29,6 @@
 
   var toolbar = app.querySelector("[data-blacklist-toolbar]");
   var search = app.querySelector("[data-blacklist-search]");
-  var filterButtons = app.querySelectorAll("[data-blacklist-filter]");
   var statusButtons = app.querySelectorAll("[data-blacklist-status-filter]");
   var countNode = app.querySelector("[data-blacklist-count]");
   var loading = app.querySelector("[data-blacklist-loading]");
@@ -40,16 +39,63 @@
   var noResults = app.querySelector("[data-blacklist-noresults]");
   var resetButton = app.querySelector("[data-blacklist-reset]");
   var listNode = app.querySelector("[data-blacklist-list]");
+  var filterGroup = app.querySelector('[role="group"][aria-label="Filter listings by type"]');
 
   var entries = [];
   var activeFilter = "all";
   var activeStatus = "all";
   var query = "";
+  var knownTypeOrder = ["user", "company"];
 
   function cleanText(value) {
     return String(value == null ? "" : value)
       .replace(/\r\n?/g, "\n")
       .trim();
+  }
+
+  function normaliseType(value) {
+    var text = cleanText(value).toLowerCase();
+
+    if (text.length > 30 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(text)) {
+      return "";
+    }
+
+    return text;
+  }
+
+  function typeLabel(type) {
+    if (type === "user") {
+      return "User";
+    }
+
+    if (type === "company") {
+      return "Company";
+    }
+
+    var text = normaliseType(type);
+
+    if (!text) {
+      return "Listing";
+    }
+
+    return text
+      .split("-")
+      .map(function (part) {
+        return part.charAt(0).toUpperCase() + part.slice(1);
+      })
+      .join(" ");
+  }
+
+  function typePluralLabel(type) {
+    if (type === "user") {
+      return "Users";
+    }
+
+    if (type === "company") {
+      return "Companies";
+    }
+
+    return typeLabel(type) + "s";
   }
 
   function normaliseStatus(value) {
@@ -109,13 +155,13 @@
         continue;
       }
 
-      var type = String(item.type || "").trim().toLowerCase();
+      var type = normaliseType(item.type);
       var name = cleanText(item.name).replace(/\s+/g, " ");
       var reason = cleanText(item.reason);
       var date = cleanText(item.date);
       var status = normaliseStatus(item.status);
 
-      if (type !== "user" && type !== "company") {
+      if (!type) {
         continue;
       }
 
@@ -152,6 +198,31 @@
     });
   }
 
+  function listTypes() {
+    var present = {};
+
+    for (var i = 0; i < entries.length; i += 1) {
+      present[entries[i].type] = true;
+    }
+
+    var types = [];
+
+    for (var k = 0; k < knownTypeOrder.length; k += 1) {
+      if (present[knownTypeOrder[k]]) {
+        types.push(knownTypeOrder[k]);
+        delete present[knownTypeOrder[k]];
+      }
+    }
+
+    var remaining = Object.keys(present).sort();
+
+    for (var r = 0; r < remaining.length; r += 1) {
+      types.push(remaining[r]);
+    }
+
+    return types;
+  }
+
   function filteredEntries() {
     var needle = query.trim().toLowerCase();
 
@@ -171,7 +242,8 @@
       return (
         entry.name.toLowerCase().indexOf(needle) !== -1 ||
         entry.reason.toLowerCase().indexOf(needle) !== -1 ||
-        entry.status.toLowerCase().indexOf(needle) !== -1
+        entry.status.toLowerCase().indexOf(needle) !== -1 ||
+        typeLabel(entry.type).toLowerCase().indexOf(needle) !== -1
       );
     });
   }
@@ -200,7 +272,12 @@
 
     var tag = document.createElement("span");
     tag.className = "blacklist-tag blacklist-tag-" + entry.type;
-    tag.textContent = entry.type === "company" ? "Company" : "User";
+
+    if (entry.type !== "user" && entry.type !== "company") {
+      tag.className += " blacklist-tag-type";
+    }
+
+    tag.textContent = typeLabel(entry.type);
 
     var state = document.createElement("span");
     state.className = "blacklist-status blacklist-status-" + STATUS_CLASS[entry.status];
@@ -244,6 +321,75 @@
     item.appendChild(appeal);
 
     return item;
+  }
+
+  function rebuildTypeFilters(types) {
+    if (!filterGroup) {
+      return;
+    }
+
+    filterGroup.textContent = "";
+
+    var allButton = document.createElement("button");
+    allButton.type = "button";
+    allButton.className = "emoji-chip";
+    allButton.setAttribute("data-blacklist-filter", "all");
+    allButton.textContent = "All types";
+    filterGroup.appendChild(allButton);
+
+    for (var i = 0; i < types.length; i += 1) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "emoji-chip";
+      button.setAttribute("data-blacklist-filter", types[i]);
+      button.textContent = typePluralLabel(types[i]);
+      filterGroup.appendChild(button);
+    }
+
+    if (activeFilter !== "all" && types.indexOf(activeFilter) === -1) {
+      activeFilter = "all";
+    }
+
+    syncFilterButtons();
+  }
+
+  function syncFilterButtons() {
+    if (!filterGroup) {
+      return;
+    }
+
+    var buttons = filterGroup.querySelectorAll("[data-blacklist-filter]");
+
+    for (var i = 0; i < buttons.length; i += 1) {
+      var active = buttons[i].getAttribute("data-blacklist-filter") === activeFilter;
+      buttons[i].classList.toggle("is-active", active);
+      buttons[i].setAttribute("aria-pressed", active ? "true" : "false");
+    }
+  }
+
+  function announceTypes(types) {
+    var payload = [];
+
+    for (var i = 0; i < types.length; i += 1) {
+      payload.push({ type: types[i], label: typeLabel(types[i]) });
+    }
+
+    window.REDFCU_BLACKLIST_TYPES = payload;
+
+    var event;
+
+    if (typeof window.CustomEvent === "function") {
+      event = new window.CustomEvent("redfcu:blacklist-loaded", {
+        detail: { types: payload }
+      });
+    } else if (document.createEvent) {
+      event = document.createEvent("CustomEvent");
+      event.initCustomEvent("redfcu:blacklist-loaded", false, false, { types: payload });
+    }
+
+    if (event) {
+      document.dispatchEvent(event);
+    }
   }
 
   function render() {
@@ -315,7 +461,10 @@
       })
       .then(function (data) {
         entries = sortEntries(sanitiseEntries(data));
+        var types = listTypes();
+        rebuildTypeFilters(types);
         render();
+        announceTypes(types);
       })
       .catch(function () {
         entries = [];
@@ -324,13 +473,9 @@
   }
 
   function setFilter(next) {
-    activeFilter = next;
-
-    for (var i = 0; i < filterButtons.length; i += 1) {
-      var active = filterButtons[i].getAttribute("data-blacklist-filter") === next;
-      filterButtons[i].classList.toggle("is-active", active);
-      filterButtons[i].setAttribute("aria-pressed", active ? "true" : "false");
-    }
+    var value = next === "all" ? "all" : normaliseType(next);
+    activeFilter = value || "all";
+    syncFilterButtons();
   }
 
   function setStatusFilter(next) {
@@ -351,9 +496,17 @@
     });
   }
 
-  for (var i = 0; i < filterButtons.length; i += 1) {
-    filterButtons[i].addEventListener("click", function (event) {
-      setFilter(event.currentTarget.getAttribute("data-blacklist-filter"));
+  if (filterGroup) {
+    filterGroup.addEventListener("click", function (event) {
+      var target = event.target.closest
+        ? event.target.closest("[data-blacklist-filter]")
+        : null;
+
+      if (!target) {
+        return;
+      }
+
+      setFilter(target.getAttribute("data-blacklist-filter"));
       render();
     });
   }
