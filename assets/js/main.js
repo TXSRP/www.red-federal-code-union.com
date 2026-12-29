@@ -202,9 +202,14 @@
 
   var changelogEntries = [
     {
+      date: "2026-12-27",
+      label: "December 27, 2026",
+      text: "Replaced the placeholder RedFCU Publishing listings with The RedFCU Handbook, a full-length free RedFCU book with cover art, online reader chapters, and a downloadable PDF. Publishing cards and book pages now display cover images and reader contents."
+    },
+    {
       date: "2026-12-26",
       label: "December 26, 2026",
-      text: "Added RedFCU Publishing: a public, searchable directory of digital books, book detail and reader pages, publishing guidelines, a separate publishing agreement, and a local-only publishing application form for authors. Added RedFCU Publishing as the twentieth open program, five seeded RedFCU titles, and a clear local fallback when the directory data cannot be fetched."
+      text: "Added RedFCU Publishing: a public, searchable directory of digital books, book detail and reader pages, publishing guidelines, a separate publishing agreement, and a local-only publishing application form for authors. Added RedFCU Publishing as the twentieth open program and a clear local fallback when the directory data cannot be fetched."
     },
     {
       date: "2026-12-26",

@@ -671,43 +671,11 @@ window.REDFCU_SEARCH_INDEX = [
     "x": "Is RedFCU on the Unity Asset Store? Not yet. A listing is in preparation and there is no store link. The GitHub release is the current way to get the package. FAQ - Website and support"
   },
   {
-    "t": "RedFCU Community Handbook",
+    "t": "The RedFCU Handbook",
     "c": "Book",
-    "u": "book.html?slug=redfcu-community-handbook",
+    "u": "book.html?slug=the-redfcu-handbook",
     "k": "Free - Reference",
-    "d": "A plain-language guide to RedFCU programs, community servers, verification labels, and the limits of what RedFCU can and cannot do.",
-    "x": "RedFCU Community Handbook Programs, servers, and clear boundaries by RedFCU rights holder RedFCU Reference English Published 2026-12-10 Free Online reading, Downloadable PDF License Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 A plain-language guide to RedFCU programs, community servers, verification labels, and the limits of what RedFCU can and cannot do. This handbook collects the rules that apply across RedFCU programs and support spaces. It explains what verification means, how the Blacklist works, how to report a concern, and why RedFCU is an independent software project rather than a bank, government body, or platform."
-  },
-  {
-    "t": "Publishing with RedFCU",
-    "c": "Book",
-    "u": "book.html?slug=publishing-with-redfcu",
-    "k": "Free - Guide",
-    "d": "How RedFCU Publishing lists digital books, how free and paid titles differ, and how authors choose access and licensing terms.",
-    "x": "Publishing with RedFCU A short guide for authors by RedFCU rights holder RedFCU Guide English Published 2026-12-18 Free Online reading License Creative Commons Attribution 4.0 How RedFCU Publishing lists digital books, how free and paid titles differ, and how authors choose access and licensing terms. RedFCU Publishing is a public, searchable directory of digital books. RedFCU can publish its own books, and independent authors can apply to have a book listed. Authors keep ownership and copyright. Each listing states its price, access method, and license so visitors can compare titles before opening a book."
-  },
-  {
-    "t": "RedFCU Badge and Visual Style Guide",
-    "c": "Book",
-    "u": "book.html?slug=redfcu-badge-style-guide",
-    "k": "Free - Design",
-    "d": "A compact PDF reference for RedFCU emblem proportions, badge spacing, colour contrast, and consistent display on dark and light backgrounds.",
-    "x": "RedFCU Badge and Visual Style Guide Emblems, badges, and clear space by RedFCU rights holder RedFCU Design English Published 2026-12-20 Free Downloadable PDF License Creative Commons Attribution-NoDerivatives 4.0 A compact PDF reference for RedFCU emblem proportions, badge spacing, colour contrast, and consistent display on dark and light backgrounds. This short visual reference shows how to keep the RedFCU emblem and verification badges legible and unaltered. It covers clear space, minimum sizes, background contrast, and the difference between the project emblem and program badges."
-  },
-  {
-    "t": "RedFCU Software Notes",
-    "c": "Book",
-    "u": "book.html?slug=redfcu-software-notes",
-    "k": "Free - Technology",
-    "d": "Notes on running RedFCU with the Unity Editor and a local Ollama model, including setup expectations and honest limits.",
-    "x": "RedFCU Software Notes Unity, local models, and practical limits by RedFCU rights holder RedFCU Technology English Published 2026-12-22 Free Online reading, Downloadable PDF License RedFCU Free Use License (RFCUFUL) 1.0.0 Notes on running RedFCU with the Unity Editor and a local Ollama model, including setup expectations and honest limits. These notes accompany the RedFCU Unity Editor assistant. They explain the local Ollama connection, why model choice and hardware matter, and what the project does not claim about accuracy, security, or compatibility."
-  },
-  {
-    "t": "RedFCU Digital Books Sampler",
-    "c": "Book",
-    "u": "book.html?slug=redfcu-digital-books-sampler",
-    "k": "Paid - Reference",
-    "d": "A paid sample title that shows how RedFCU Publishing lists a paid book while the author handles purchase and restricted access externally.",
-    "x": "RedFCU Digital Books Sampler A paid-title example with external access by RedFCU rights holder RedFCU Reference English Published 2026-12-24 Paid USD 5.00 Online reading, Downloadable PDF License All rights reserved A paid sample title that shows how RedFCU Publishing lists a paid book while the author handles purchase and restricted access externally. This sample paid listing demonstrates the paid-book route in the Publishing directory. RedFCU Publishing does not process payments and does not host paid book files or full reader text on this static site. Readers contact the author to arrange purchase and access. Paid title. Purchase and restricted access are handled by the author outside RedFCU. This site does not process payments and does not host the paid files or reader text."
+    "d": "A complete guide to RedFCU: its programs, verification routes, Publishing directory, Blacklist, appeals, licensing, privacy, support channels, and Unity Editor plugin.",
+    "x": "The RedFCU Handbook Programs, publishing, privacy, and the limits of an independent project by RedFCU rights holder RedFCU Reference English Published 2026-12-27 Free Online reading, Downloadable PDF License RedFCU Free Use License (RFCUFUL) 1.0.0 A complete guide to RedFCU: its programs, verification routes, Publishing directory, Blacklist, appeals, licensing, privacy, support channels, and Unity Editor plugin. The RedFCU Handbook is a full-length reference to how the project works and where its limits lie. Fourteen chapters and five appendices explain the twenty programs, RFCUFUL 1.0.0, the static website's privacy model, verification and badge rules, Blacklist appeals, publishing requirements, and the current Unity Editor plugin with local Ollama models. Version 1.0, published 27 December 2026. Free to read online and available as a downloadable PDF with cover art."
   }
 ];

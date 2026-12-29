@@ -4,8 +4,8 @@
  * Reads assets/data/books.json and renders the public book directory with
  * search, filtering, and sorting. Falls back to the built-in copy in
  * assets/js/books.js when the page is opened from file:// or the JSON file
- * cannot be loaded. Entries are inserted with textContent only.
- * Nothing is sent anywhere.
+ * cannot be loaded. Optional cover images live under assets/books/covers/.
+ * Entries are inserted with textContent only. Nothing is sent anywhere.
  */
 (function () {
   "use strict";
@@ -255,6 +255,7 @@
       var licenseLabel =
         oneLine(item.licenseLabel, 160) || humaniseSlug(license);
       var licenseUrl = cleanText(item.licenseUrl, 300);
+      var cover = cleanText(item.cover, 300);
 
       if (!isSafeLicenseUrl(licenseUrl)) {
         licenseUrl = "";
@@ -277,11 +278,20 @@
         license: license,
         licenseLabel: licenseLabel,
         licenseUrl: licenseUrl,
+        cover: "",
         pdf: "",
         accessUrl: "",
         accessNote: "",
         reader: []
       };
+
+      if (
+        cover &&
+        /^assets\/books\/covers\/[A-Za-z0-9._-]+\.(?:png|jpe?g|webp)$/i.test(cover) &&
+        isSafeLocalFile(cover)
+      ) {
+        book.cover = cover;
+      }
 
       if (pricing === "free") {
         var pdf = cleanText(item.pdf, 300);
@@ -418,9 +428,27 @@
   }
 
   function buildCard(book) {
-    var item = make("li", "book-card");
+    var item = make("li", "book-card" + (book.cover ? " has-cover" : ""));
     item.id = "book-" + book.slug;
 
+    if (book.cover) {
+      var coverLink = make("a", "book-card-cover");
+      coverLink.href = bookUrl(book);
+      coverLink.tabIndex = -1;
+      coverLink.setAttribute("aria-hidden", "true");
+
+      var coverImage = document.createElement("img");
+      coverImage.src = book.cover;
+      coverImage.alt = "";
+      coverImage.width = 1200;
+      coverImage.height = 1800;
+      coverImage.loading = "lazy";
+      coverImage.decoding = "async";
+      coverLink.appendChild(coverImage);
+      item.appendChild(coverLink);
+    }
+
+    var cardBody = make("div", "book-card-body");
     var top = make("div", "book-card-top");
     var badges = make("div", "book-badges");
 
@@ -449,17 +477,17 @@
     titleLink.href = bookUrl(book);
     title.appendChild(titleLink);
 
-    item.appendChild(top);
-    item.appendChild(title);
+    cardBody.appendChild(top);
+    cardBody.appendChild(title);
 
     if (book.subtitle) {
-      item.appendChild(make("p", "book-subtitle", book.subtitle));
+      cardBody.appendChild(make("p", "book-subtitle", book.subtitle));
     }
 
-    item.appendChild(make("p", "book-card-byline", "By " + book.author));
+    cardBody.appendChild(make("p", "book-card-byline", "By " + book.author));
 
     var description = make("p", "book-card-desc", book.description);
-    item.appendChild(description);
+    cardBody.appendChild(description);
 
     var meta = make("dl", "book-card-meta");
 
@@ -478,7 +506,7 @@
     rightsGroup.appendChild(make("dd", "", book.rights));
     meta.appendChild(rightsGroup);
 
-    item.appendChild(meta);
+    cardBody.appendChild(meta);
 
     var actions = make("div", "book-card-actions");
     var view = make("a", "btn btn-secondary", "View listing");
@@ -504,7 +532,8 @@
       actions.appendChild(paid);
     }
 
-    item.appendChild(actions);
+    cardBody.appendChild(actions);
+    item.appendChild(cardBody);
 
     return item;
   }

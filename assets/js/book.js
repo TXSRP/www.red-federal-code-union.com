@@ -6,7 +6,9 @@
  * when the JSON file cannot be loaded. Free titles may show online reader
  * text and a downloadable PDF. Paid titles never render hosted files or
  * reader text and link to the author's external access route instead.
- * Entries are inserted with textContent only. Nothing is sent anywhere.
+ * Optional cover images are allowed for free and paid titles and live under
+ * assets/books/covers/. Entries are inserted with textContent only.
+ * Nothing is sent anywhere.
  */
 (function () {
   "use strict";
@@ -36,6 +38,9 @@
   var subtitleOut = document.querySelector("[data-book-subtitle]");
   var bylineOut = document.querySelector("[data-book-byline]");
   var badgesOut = document.querySelector("[data-book-badges]");
+  var overviewSection = document.querySelector("[data-book-overview]");
+  var coverWrap = document.querySelector("[data-book-cover-wrap]");
+  var coverImage = document.querySelector("[data-book-cover]");
   var descriptionOut = document.querySelector("[data-book-description]");
   var longDescriptionOut = document.querySelector("[data-book-long-description]");
   var freeSection = document.querySelector("[data-book-free]");
@@ -248,6 +253,7 @@
     var license = oneLine(item.license, 60).toLowerCase() || "all-rights-reserved";
     var licenseLabel = oneLine(item.licenseLabel, 160) || humaniseSlug(license);
     var licenseUrl = cleanText(item.licenseUrl, 300);
+    var cover = cleanText(item.cover, 300);
 
     if (!isSafeLicenseUrl(licenseUrl)) {
       licenseUrl = "";
@@ -270,11 +276,20 @@
       license: license,
       licenseLabel: licenseLabel,
       licenseUrl: licenseUrl,
+      cover: "",
       pdf: "",
       accessUrl: "",
       accessNote: "",
       reader: []
     };
+
+    if (
+      cover &&
+      /^assets\/books\/covers\/[A-Za-z0-9._-]+\.(?:png|jpe?g|webp)$/i.test(cover) &&
+      isSafeLocalFile(cover)
+    ) {
+      book.cover = cover;
+    }
 
     if (pricing === "free") {
       var pdf = cleanText(item.pdf, 300);
@@ -396,9 +411,26 @@
   function renderReader(book) {
     readerOut.textContent = "";
 
+    var toc = make("nav", "book-reader-toc");
+    toc.setAttribute("aria-label", "Book contents");
+    toc.appendChild(make("p", "book-reader-toc-title", "Contents"));
+    var tocList = make("ol", "book-reader-toc-list");
+
+    for (var t = 0; t < book.reader.length; t += 1) {
+      var tocItem = make("li");
+      var tocLink = make("a", "", book.reader[t].title);
+      tocLink.href = "#book-section-" + (t + 1);
+      tocItem.appendChild(tocLink);
+      tocList.appendChild(tocItem);
+    }
+
+    toc.appendChild(tocList);
+    readerOut.appendChild(toc);
+
     for (var c = 0; c < book.reader.length; c += 1) {
       var chapter = book.reader[c];
       var article = make("article", "book-reader-chapter");
+      article.id = "book-section-" + (c + 1);
       article.appendChild(make("h3", "", chapter.title));
 
       for (var p = 0; p < chapter.paragraphs.length; p += 1) {
@@ -544,6 +576,24 @@
     }
 
     addBadge(book.licenseLabel, "book-badge-license");
+
+    if (coverWrap && coverImage) {
+      if (book.cover) {
+        coverImage.src = book.cover;
+        coverImage.alt = "Cover of " + book.title;
+        coverWrap.hidden = false;
+        if (overviewSection) {
+          overviewSection.classList.add("has-cover");
+        }
+      } else {
+        coverImage.removeAttribute("src");
+        coverImage.alt = "";
+        coverWrap.hidden = true;
+        if (overviewSection) {
+          overviewSection.classList.remove("has-cover");
+        }
+      }
+    }
 
     descriptionOut.textContent = book.description;
 
