@@ -406,6 +406,7 @@ Edit one file: `assets/data/release.json`.
 - `released` is always `YYYY-MM-DD`, and is displayed as `15 January 2027`.
 - `sizeKB` is a plain number. The site writes the `KB` itself.
 - `sha256` is the 64-character hexadecimal SHA-256 checksum of the current package file. It appears on `downloads.html` and in the staff panel editor.
+- In the staff panel, **Choose package file to fill name, size, and SHA-256** under the checksum field reads a selected `.unitypackage` locally in the browser, fills the package name, size, and checksum, and uploads nothing. Without the panel, use `Get-FileHash .\RedFCU-AI.unitypackage -Algorithm SHA256` in PowerShell, or `sha256sum RedFCU-AI.unitypackage` on Linux or macOS, and check the file size in KB.
 - `_help` is a note to whoever opens the file. It is ignored by the site.
 
 `downloads.html` also carries a static release history table with older GitHub releases, their package names, sizes, checksums, and release page links. It is plain HTML so it stays readable without JavaScript; update it by hand when a new release is published. Use the package's real checksum, not a placeholder.
@@ -468,7 +469,7 @@ Press **Left Alt + F2** on any page. The panel is built by `staff.js`, so pages 
 
 1. Type a Discord username, or a Discord or Yapin user ID, from `assets/data/staff.json`.
 2. If that account has a `codeHash`, the panel asks for its staff code.
-3. Change the version, date, package name, size, and SHA-256 checksum. **Preview on this page** applies them immediately and remembers them in that browser.
+3. Change the version, date, package name, size, and SHA-256 checksum, or press **Choose package file to fill name, size, and SHA-256** under the checksum field to select the `.unitypackage` and calculate the package name, size, and checksum locally in the browser. **Preview on this page** applies them immediately and remembers them in that browser.
 4. **Download release.json** produces the exact file to replace `assets/data/release.json` in the repository. Commit it, and GitHub Pages publishes the change for everyone.
 5. Open **Yapin invite link** and choose `true` for the new invite or `false` for the old invite. The change previews immediately on the page. **Download links.json** produces the exact file to replace `assets/data/links.json`, then commit it.
 6. **Sign out**, or wait twelve hours, and the browser shows the published values again.

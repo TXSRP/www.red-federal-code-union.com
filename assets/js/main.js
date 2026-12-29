@@ -204,7 +204,7 @@
     {
       date: "2026-12-29",
       label: "December 29, 2026",
-      text: "Removed cover art from The RedFCU Handbook and from Publishing directory cards and book pages. The handbook PDF now begins with its title page, and Publishing listings no longer use cover images. Renamed the username field on all five application forms to Yapin or Discord username."
+      text: "Removed cover art from The RedFCU Handbook and from Publishing directory cards and book pages. The handbook PDF now begins with its title page, and Publishing listings no longer use cover images. Renamed the username field on all five application forms to Yapin or Discord username. The staff panel release editor can now calculate the package name, size, and SHA-256 checksum locally from a selected .unitypackage file."
     },
     {
       date: "2026-12-27",

@@ -328,6 +328,17 @@
     keyBytes: 32
   };
 
+  function bufferToHex(buffer) {
+    var view = new Uint8Array(buffer);
+    var out = "";
+
+    for (var i = 0; i < view.length; i += 1) {
+      out += (view[i] < 16 ? "0" : "") + view[i].toString(16);
+    }
+
+    return out;
+  }
+
   function sha256(text) {
     if (
       !window.crypto ||
@@ -339,15 +350,34 @@
 
     var bytes = new window.TextEncoder().encode(text);
 
-    return window.crypto.subtle.digest("SHA-256", bytes).then(function (buffer) {
-      var view = new Uint8Array(buffer);
-      var out = "";
+    return window.crypto.subtle.digest("SHA-256", bytes).then(bufferToHex);
+  }
 
-      for (var i = 0; i < view.length; i += 1) {
-        out += (view[i] < 16 ? "0" : "") + view[i].toString(16);
-      }
+  function sha256Buffer(buffer) {
+    if (!window.crypto || !window.crypto.subtle) {
+      return Promise.reject(new Error("unsupported"));
+    }
 
-      return out;
+    return window.crypto.subtle.digest("SHA-256", buffer).then(bufferToHex);
+  }
+
+  function readFileBuffer(file) {
+    if (file && typeof file.arrayBuffer === "function") {
+      return file.arrayBuffer();
+    }
+
+    return new Promise(function (resolve, reject) {
+      var reader = new window.FileReader();
+
+      reader.onload = function () {
+        resolve(reader.result);
+      };
+
+      reader.onerror = function () {
+        reject(reader.error || new Error("read failed"));
+      };
+
+      reader.readAsArrayBuffer(file);
     });
   }
 
@@ -825,7 +855,11 @@
     '        <div class="staff-field staff-field-wide">',
     '          <label for="staff-sha256">SHA-256 checksum of the package</label>',
     '          <input id="staff-sha256" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="64 hexadecimal characters">',
-    '          <p class="staff-field-note">Required. Use the SHA-256 of the published package file, with or without a leading "sha256:".</p>',
+    '          <div class="staff-actions">',
+    '            <button class="staff-linkbtn" type="button" data-package-pick>Choose package file to fill name, size, and SHA-256</button>',
+    "          </div>",
+    '          <input type="file" accept=".unitypackage" data-package-file hidden>',
+    '          <p class="staff-field-note">Reads the selected .unitypackage in this browser only and fills the package name, size, and checksum. Nothing is uploaded. You can also paste the 64-character SHA-256 of the published package file, with or without a leading "sha256:".</p>',
     "        </div>",
     "      </div>",
     '      <p class="staff-msg" data-staff-edit-msg role="status"></p>',
@@ -1320,6 +1354,8 @@
       package: layer.querySelector("#staff-package"),
       size: layer.querySelector("#staff-size"),
       sha: layer.querySelector("#staff-sha256"),
+      packagePick: layer.querySelector("[data-package-pick]"),
+      packageFile: layer.querySelector("[data-package-file]"),
       json: layer.querySelector("[data-staff-json]"),
       save: layer.querySelector("[data-staff-save]"),
       copy: layer.querySelector("[data-staff-copy]"),
@@ -1966,6 +2002,8 @@
       field.disabled = !editable;
     });
 
+    ui.packagePick.disabled = !editable;
+    ui.packageFile.disabled = !editable;
     ui.apply.hidden = !editable;
     ui.save.hidden = !editable;
     ui.copy.hidden = !editable;
@@ -2066,6 +2104,73 @@
     fillEditor(baseRelease);
     renderJSON(baseRelease);
     setMessage(ui.editMsg, "Showing the published values again.", true);
+  }
+
+  function handlePackageFile() {
+    if (!requireEdit()) {
+      ui.packageFile.value = "";
+      return;
+    }
+
+    var file = ui.packageFile.files && ui.packageFile.files[0];
+
+    if (!file) {
+      return;
+    }
+
+    if (!/\.unitypackage$/i.test(file.name)) {
+      setMessage(ui.editMsg, "Choose a .unitypackage file.");
+      ui.packageFile.value = "";
+      return;
+    }
+
+    if (!file.size) {
+      setMessage(ui.editMsg, "That package file is empty.");
+      ui.packageFile.value = "";
+      return;
+    }
+
+    setMessage(
+      ui.editMsg,
+      "Reading " + file.name + " and calculating its SHA-256 in this browser..."
+    );
+
+    readFileBuffer(file)
+      .then(function (buffer) {
+        return sha256Buffer(buffer);
+      })
+      .then(function (digest) {
+        var sizeKB = Math.max(1, Math.round(file.size / 1024));
+
+        ui.package.value = file.name;
+        ui.size.value = String(sizeKB);
+        ui.sha.value = digest;
+
+        var result = readEditor();
+
+        if (result.ok) {
+          renderJSON(result.data);
+        }
+
+        setMessage(
+          ui.editMsg,
+          "Filled package name, size, and SHA-256 from " +
+            file.name +
+            " (" +
+            sizeKB +
+            " KB). Nothing was uploaded.",
+          true
+        );
+      })
+      .catch(function () {
+        setMessage(
+          ui.editMsg,
+          "Could not calculate the SHA-256 in this browser. Open the site over HTTPS or localhost and try again, or run Get-FileHash -Algorithm SHA256 on the package file in PowerShell and paste the hash here."
+        );
+      })
+      .then(function () {
+        ui.packageFile.value = "";
+      });
   }
 
   function requireLinksEdit() {
@@ -6442,6 +6547,12 @@
     ui.save.addEventListener("click", handleDownload);
     ui.copy.addEventListener("click", handleCopy);
     ui.reset.addEventListener("click", handleReset);
+    ui.packagePick.addEventListener("click", function () {
+      if (requireEdit()) {
+        ui.packageFile.click();
+      }
+    });
+    ui.packageFile.addEventListener("change", handlePackageFile);
     ui.signout.addEventListener("click", handleSignOut);
     ui.hash.addEventListener("click", handleHash);
     ui.genBtn.addEventListener("click", handleHireStart);
