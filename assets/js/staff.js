@@ -911,7 +911,7 @@
     '          <div data-review-pub-access-url-wrap hidden><dt>Author access link</dt><dd data-review-pub-access-url></dd></div>',
     '          <div data-review-pub-access-note-wrap hidden><dt>Paid access note</dt><dd data-review-pub-access-note></dd></div>',
     '          <div data-review-pub-license-wrap hidden><dt>License</dt><dd data-review-pub-license></dd></div>',
-    '          <div><dt>Discord</dt><dd data-review-discord></dd></div>',
+    '          <div><dt>Yapin or Discord username</dt><dd data-review-discord></dd></div>',
     '          <div><dt>Discord or Yapin ID</dt><dd data-review-discord-id></dd></div>',
     '          <div><dt>File created</dt><dd data-review-created></dd></div>',
     '          <div data-review-creator-wrap hidden><dt>Verified Creator ID</dt><dd data-review-creator></dd></div>',

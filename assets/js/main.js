@@ -202,9 +202,14 @@
 
   var changelogEntries = [
     {
+      date: "2026-12-29",
+      label: "December 29, 2026",
+      text: "Removed cover art from The RedFCU Handbook and from Publishing directory cards and book pages. The handbook PDF now begins with its title page, and Publishing listings no longer use cover images. Renamed the username field on all five application forms to Yapin or Discord username."
+    },
+    {
       date: "2026-12-27",
       label: "December 27, 2026",
-      text: "Replaced the placeholder RedFCU Publishing listings with The RedFCU Handbook, a full-length free RedFCU book with cover art, online reader chapters, and a downloadable PDF. Publishing cards and book pages now display cover images and reader contents."
+      text: "Replaced the placeholder RedFCU Publishing listings with The RedFCU Handbook, a full-length free RedFCU book with online reader chapters and a downloadable PDF. Publishing cards and book pages now show listing details, access options, and reader contents."
     },
     {
       date: "2026-12-26",

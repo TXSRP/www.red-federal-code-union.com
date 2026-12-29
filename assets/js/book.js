@@ -6,9 +6,7 @@
  * when the JSON file cannot be loaded. Free titles may show online reader
  * text and a downloadable PDF. Paid titles never render hosted files or
  * reader text and link to the author's external access route instead.
- * Optional cover images are allowed for free and paid titles and live under
- * assets/books/covers/. Entries are inserted with textContent only.
- * Nothing is sent anywhere.
+ * Entries are inserted with textContent only. Nothing is sent anywhere.
  */
 (function () {
   "use strict";
@@ -38,9 +36,6 @@
   var subtitleOut = document.querySelector("[data-book-subtitle]");
   var bylineOut = document.querySelector("[data-book-byline]");
   var badgesOut = document.querySelector("[data-book-badges]");
-  var overviewSection = document.querySelector("[data-book-overview]");
-  var coverWrap = document.querySelector("[data-book-cover-wrap]");
-  var coverImage = document.querySelector("[data-book-cover]");
   var descriptionOut = document.querySelector("[data-book-description]");
   var longDescriptionOut = document.querySelector("[data-book-long-description]");
   var freeSection = document.querySelector("[data-book-free]");
@@ -253,7 +248,6 @@
     var license = oneLine(item.license, 60).toLowerCase() || "all-rights-reserved";
     var licenseLabel = oneLine(item.licenseLabel, 160) || humaniseSlug(license);
     var licenseUrl = cleanText(item.licenseUrl, 300);
-    var cover = cleanText(item.cover, 300);
 
     if (!isSafeLicenseUrl(licenseUrl)) {
       licenseUrl = "";
@@ -276,20 +270,11 @@
       license: license,
       licenseLabel: licenseLabel,
       licenseUrl: licenseUrl,
-      cover: "",
       pdf: "",
       accessUrl: "",
       accessNote: "",
       reader: []
     };
-
-    if (
-      cover &&
-      /^assets\/books\/covers\/[A-Za-z0-9._-]+\.(?:png|jpe?g|webp)$/i.test(cover) &&
-      isSafeLocalFile(cover)
-    ) {
-      book.cover = cover;
-    }
 
     if (pricing === "free") {
       var pdf = cleanText(item.pdf, 300);
@@ -576,24 +561,6 @@
     }
 
     addBadge(book.licenseLabel, "book-badge-license");
-
-    if (coverWrap && coverImage) {
-      if (book.cover) {
-        coverImage.src = book.cover;
-        coverImage.alt = "Cover of " + book.title;
-        coverWrap.hidden = false;
-        if (overviewSection) {
-          overviewSection.classList.add("has-cover");
-        }
-      } else {
-        coverImage.removeAttribute("src");
-        coverImage.alt = "";
-        coverWrap.hidden = true;
-        if (overviewSection) {
-          overviewSection.classList.remove("has-cover");
-        }
-      }
-    }
 
     descriptionOut.textContent = book.description;
 

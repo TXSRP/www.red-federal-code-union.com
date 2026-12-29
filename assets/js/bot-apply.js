@@ -109,9 +109,9 @@
     }
 
     if (!discord) {
-      errors.push({ id: "applicant-discord", text: "Enter your Discord username." });
+      errors.push({ id: "applicant-discord", text: "Enter your Yapin or Discord username." });
     } else if (discord.length > MAX.discord) {
-      errors.push({ id: "applicant-discord", text: "Keep the Discord username to " + MAX.discord + " characters or fewer." });
+      errors.push({ id: "applicant-discord", text: "Keep the Yapin or Discord username to " + MAX.discord + " characters or fewer." });
     } else if (/^https?:\/\//i.test(discord)) {
       errors.push({ id: "applicant-discord", text: "Enter a username, not a web address." });
     }
@@ -321,7 +321,7 @@
   function fieldLabel(id) {
     var labels = {
       "applicant-name": "Name or developer name",
-      "applicant-discord": "Discord username",
+      "applicant-discord": "Yapin or Discord username",
       "applicant-discord-id": "Discord or Yapin user ID",
       "bot-name": "Bot name",
       "bot-url": "Main bot URL",
